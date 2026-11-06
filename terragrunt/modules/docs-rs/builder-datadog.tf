@@ -10,6 +10,11 @@ locals {
         service      = "docs-rs-builder"
         tags         = ["app:docs.rs", "service:docs-rs-builder"]
         logs_enabled = true
+        logs_config = {
+          open_files_limit = 2000
+          # A sandbox's panic file can be written long after its filename timestamp.
+          file_wildcard_selection_mode = "by_modification_time"
+        }
         otlp_config = {
           receiver = { protocols = { grpc = { endpoint = "127.0.0.1:4317" } } }
           traces   = { probabilistic_sampler = { sampling_percentage = 100 } }
@@ -19,6 +24,33 @@ locals {
         # The controller is long-lived; crate sandboxes are numerous and transient.
         container_exclude_metrics = ["name:.*"]
         container_include_metrics = ["name:^docs-rs-builder$"]
+      })
+    },
+    {
+      path        = "/etc/datadog-agent/conf.d/gvisor.d/conf.yaml"
+      permissions = "0644"
+      content = yamlencode({
+        logs = [
+          {
+            type    = "file"
+            path    = "/var/log/runsc/*.jsonl"
+            service = "docs-rs-builder"
+            source  = "gvisor"
+            tags    = ["runtime:runsc", "log_kind:runtime"]
+          },
+          {
+            type    = "file"
+            path    = "/var/log/runsc/*.panic.log"
+            service = "docs-rs-builder"
+            source  = "gvisor"
+            tags    = ["runtime:runsc", "log_kind:panic"]
+            log_processing_rules = [{
+              type    = "multi_line"
+              name    = "go_panic_stack"
+              pattern = "^(panic:|fatal error:)"
+            }]
+          },
+        ]
       })
     },
     {
