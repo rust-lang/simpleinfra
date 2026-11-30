@@ -81,6 +81,10 @@ module "ecs_task" {
       {
         "name": "RUST_LOG",
         "value": "triagebot=info"
+      },
+      {
+        "name": "ZULIP_BOT_EMAIL",
+        "value": "triage-rust-lang-bot@rust-lang.zulipchat.com"
       }
     ],
     "secrets": [
