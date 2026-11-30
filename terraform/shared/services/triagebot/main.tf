@@ -97,7 +97,7 @@ module "ecs_task" {
         "valueFrom": "${data.aws_ssm_parameter.triagebot["webhook-secret"].arn}"
       },
       {
-        "name": "ZULIP_TOKEN",
+        "name": "ZULIP_WEBHOOK_SECRET",
         "valueFrom": "${data.aws_ssm_parameter.triagebot["zulip-token"].arn}"
       },
       {
