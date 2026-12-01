@@ -176,7 +176,6 @@ Refresh preferences are `MinHealthyPercentage=0` and `MaxHealthyPercentage=100`:
 old capacity is terminated before replacement capacity is launched, and the
 whole fleet may temporarily stop. Builds interrupted by termination are retried
 by the next builder, according to the application's queue recovery behavior.
-There is no graceful draining requirement in this initial version.
 
 To recycle hosts on the current template, for example after publishing `latest`,
 CI or an operator can run (staging example):
@@ -215,6 +214,35 @@ Host directories are bind-mounted at identical paths inside the controller:
 These survive container restart and ordinary reboot, but not instance termination.
 There is no scheduled Docker pruning; replacing instances discards accumulated
 containers, images, and caches. Automatic periodic recycling is not configured.
+
+## Shutdown behavior
+
+Every termination (scale-in, instance refresh, manual terminate) and every
+`systemctl stop builder.service` stops the build server the same way:
+
+1. EC2 shuts down the OS, and systemd stops `builder.service`.
+2. `ExecStop` runs `docker stop --time 120`: the build server gets SIGTERM and
+   has 120 seconds to shut down gracefully before Docker sends SIGKILL.
+   `TimeoutStopSec=150` leaves room for that.
+3. systemd stops units in reverse start order. `builder.service` is ordered
+   after Docker, the network, and the Datadog Agent, so these keep running
+   while the build server drains. Shutdown logs and metrics still reach Datadog.
+
+EC2 waits for the OS to shut down for "a few minutes" before forcing a hard
+shutdown. AWS documents no exact limit and it is not configurable, so keep the
+stop timeout well below that. Draining for longer would need an ASG termination
+lifecycle hook to hold the instance in `Terminating:Wait`.
+
+Typical build durations, from `docsrs.builder.build_time{env:prod}` in Datadog
+over the 30 days before 2026-12-01:
+
+| p50 | p90 | p95 | p99  | max    |
+|-----|-----|-----|------|--------|
+| 10s | 40s | 60s | 150s | ~90min |
+
+The 120s window lies between p95 and p99, so most builds running at SIGTERM
+can finish in time. Builds still running after 120s are killed and retried by
+the next builder.
 
 ## Troubleshooting and staging verification
 
