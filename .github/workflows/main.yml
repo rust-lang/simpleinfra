@@ -36,7 +36,7 @@ jobs:
       matrix:
         include:
           - name: docs.rs
-            workspace: terraform/docs-rs/fastly-compute-docs-rs
+            workspace: terragrunt/modules/docs-rs-fastly/compute
             test-command: just lint run-unit-tests
           - name: static.crates.io
             workspace: terragrunt/modules/crates-io/compute-static

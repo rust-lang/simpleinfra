@@ -71,6 +71,12 @@ variable "github_environment" {
   description = "The GitHub deployment environment used for GitHub Actions OIDC."
 }
 
+variable "datadog_environment" {
+  type        = string
+  nullable    = false
+  description = "Datadog `env` tag for all docs.rs workloads."
+}
+
 variable "sentry_environment" {
   type        = string
   nullable    = false
