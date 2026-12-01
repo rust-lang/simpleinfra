@@ -77,7 +77,7 @@ a TLS certificate for a list of domain names.
 
 We have two tools to define dependencies between pieces of our infrastructure:
 
-  1. With [Terragrunt], we can define [dependencies](https://terragrunt.gruntwork.io/docs/features/execute-terraform-commands-on-multiple-modules-at-once/#dependencies-between-modules)
+  1. With [Terragrunt], we can define [dependencies](https://docs.terragrunt.com/reference/hcl/blocks/dependency/)
      between [_states_](#accounts).
   2. A [Terraform] module can include other modules.
 
@@ -152,6 +152,13 @@ aws sso login --profile rust-root
 You can then `cd` into the corresponding service within the `accounts` directory
 and run `terragrunt plan` to see the plan terraform will apply and
 `terragrunt apply` to actually apply the plan.
+
+### Formatting
+
+In the `terragrunt` directory, run:
+
+* `terragrunt hcl fmt` to format terragrunt files
+* `terraform fmt -recursive` to format `.tf` files
 
 ## AWS CLI
 

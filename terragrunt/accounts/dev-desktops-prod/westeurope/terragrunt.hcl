@@ -3,13 +3,11 @@ terraform {
 }
 
 include "root" {
-  path           = find_in_parent_folders("root.hcl")
-  merge_strategy = "deep"
+  path = find_in_parent_folders("root.hcl")
 }
 
 include "azure" {
-  path           = find_in_parent_folders("azure-provider.hcl")
-  merge_strategy = "deep"
+  path = find_in_parent_folders("azure-provider.hcl")
 }
 
 dependency "resource_group" {
