@@ -31,6 +31,7 @@ const SHIELD_POP_KEY: &str = "shield_pop";
 const HSTS_MAX_AGE_KEY: &str = "hsts_max_age";
 const NGWAF_CORP_KEY: &str = "ngwaf_corp";
 const NGWAF_WORKSPACE_KEY: &str = "ngwaf_workspace";
+const DATADOG_ENV_KEY: &str = "datadog_env";
 
 const FASTLY_CLIENT_IP: HeaderName = HeaderName::from_static("fastly-client-ip");
 const SURROGATE_CONTROL: HeaderName = HeaderName::from_static("surrogate-control");
@@ -41,11 +42,20 @@ const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
 
 pub(crate) const DATADOG_APP: &str = "docs.rs";
 pub(crate) const DATADOG_SERVICE: &str = "docs.rs fastly WASM";
-pub(crate) const DATADOG_ENV: &str = "production";
 
 #[fastly::main]
 fn main(req: Request) -> Result<Response, Error> {
-    logging::setup();
+    let config = ConfigStore::open(DOCS_RS_CONFIG);
+    let datadog_env = config.get(DATADOG_ENV_KEY);
+
+    logging::setup(datadog_env.as_deref().unwrap_or("unknown"));
+    if datadog_env.is_none() {
+        warn!(
+            key = DATADOG_ENV_KEY,
+            "missing config store entry, logs are tagged env:unknown"
+        );
+    }
+    let datadog_env = datadog_env.unwrap_or_else(|| "unknown".to_owned());
 
     let request_span = tracing::info_span!("request", request_id = tracing::field::Empty);
     let _request_guard = request_span.enter();
@@ -54,11 +64,11 @@ fn main(req: Request) -> Result<Response, Error> {
         &req,
         DATADOG_SERVICE,
         DATADOG_APP,
-        DATADOG_ENV,
+        &datadog_env,
         Some(fastly::compute_runtime::hostname().to_owned()),
     );
 
-    let result = handle(&mut access_log, req);
+    let result = handle(&config, &mut access_log, req);
     let access_log = collect_response(&mut access_log, &result);
 
     if let Err(err) = build_and_send_log(access_log) {
@@ -88,18 +98,21 @@ fn build_and_send_log(log_line: LogLineV1Builder) -> Result<(), Error> {
     Ok(())
 }
 
-fn handle(access_log: &mut LogLineV1Builder, mut req: Request) -> Result<Response, Error> {
-    let config = ConfigStore::open(DOCS_RS_CONFIG);
+fn handle(
+    config: &ConfigStore,
+    access_log: &mut LogLineV1Builder,
+    mut req: Request,
+) -> Result<Response, Error> {
     let secrets = SecretStore::open(DOCS_RS_SECRET_STORE).expect("failed to open secret store");
 
-    let shield = shield::Context::load(&config, &secrets, &mut req)?;
+    let shield = shield::Context::load(config, &secrets, &mut req)?;
     if shield.is_active() {
         // we want to differentate requests on the shield POP, that go to the origin,
         // from requests that are made between the edge POP & the shield POP.
         access_log.on_shield(Some(shield.target_is_origin()));
     }
 
-    let ngwaf = ngwaf::NgWaf::load(&config);
+    let ngwaf = ngwaf::NgWaf::load(config);
 
     match req.get_method() {
         &Method::GET | &Method::HEAD | &Method::OPTIONS => {
