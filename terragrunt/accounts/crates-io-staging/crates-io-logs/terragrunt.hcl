@@ -1,7 +1,3 @@
-terraform {
-  source = "../../../..//terragrunt/modules/crates-io-logs"
-}
-
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }

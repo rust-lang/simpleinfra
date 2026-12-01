@@ -1,7 +1,3 @@
-terraform {
-  source = "../../../modules//datadog-fastly"
-}
-
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }

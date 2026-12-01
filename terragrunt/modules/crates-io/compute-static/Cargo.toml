@@ -1,6 +1,6 @@
-# The Fastly function is built inside a virtual Terragrunt environment. Only the
-# crates-io module is copied into this environment, which means it cannot be a
-# part of the workspace at the root of this repository.
+# Built for wasm32-wasip1 with its own toolchain, so it is not part of the
+# workspace at the root of this repository. The crates-io Terragrunt units copy
+# the whole repository so that the path dependency below resolves.
 [workspace]
 
 [package]
