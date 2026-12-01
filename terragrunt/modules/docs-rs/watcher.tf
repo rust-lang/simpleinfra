@@ -9,7 +9,7 @@ module "watcher" {
 
   command = ["start"]
 
-  datadog = local.datadog
+  datadog = merge(local.datadog, { apm = { sampling_percentage = 10, rare_sampler = true } })
 
   environment_variables = merge(local.common_environment, {
     DOCSRS_MIN_POOL_IDLE                  = 1

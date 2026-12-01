@@ -15,7 +15,7 @@ module "web" {
   # Total task resources, including Datadog; leave 1 GiB for the app.
   cpu                  = 1024
   memory               = 2048
-  datadog              = local.datadog
+  datadog              = merge(local.datadog, { apm = { sampling_percentage = 1, rare_sampler = true } })
   tasks_count          = var.web_count
   platform_version     = "1.4.0"
   ephemeral_storage_gb = 40
