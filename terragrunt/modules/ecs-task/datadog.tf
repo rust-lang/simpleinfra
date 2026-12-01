@@ -75,16 +75,22 @@ module "datadog_ecs_fargate_task" {
   # Use the Agent's OTLP receiver for our existing Rust metrics exporter.
   # No DogStatsD/APM socket mounts or process namespace sharing are needed.
   dd_dogstatsd = { enabled = false, socket_enabled = false }
-  dd_apm       = { enabled = false, socket_enabled = false }
-  dd_environment = [for name, value in {
+  dd_apm       = { enabled = var.datadog.apm != null, socket_enabled = false }
+  dd_environment = [for name, value in merge({
     DD_ENV                                          = var.datadog.environment
     DD_SERVICE                                      = var.name
     DD_OTLP_CONFIG_RECEIVER_PROTOCOLS_GRPC_ENDPOINT = "0.0.0.0:4317"
-    DD_APM_ENABLED                                  = "false"
+    DD_APM_ENABLED                                  = tostring(var.datadog.apm != null)
     DD_LOGS_ENABLED                                 = "false"
     DD_PROCESS_AGENT_ENABLED                        = "false"
     HOST_PROC                                       = "/proc"
-  } : { name = name, value = value }]
+    }, var.datadog.apm == null ? {} : {
+    DD_OTLP_CONFIG_TRACES_PROBABILISTIC_SAMPLER_SAMPLING_PERCENTAGE = tostring(var.datadog.apm.sampling_percentage)
+    DD_APM_ENABLE_RARE_SAMPLER                                      = tostring(var.datadog.apm.rare_sampler)
+    # The error sampler keeps error traces dropped by the percentage sampler.
+    # 0 would disable it and drop those errors; a high cap keeps all of them.
+    DD_APM_ERROR_TPS = "1000"
+  }) : { name = name, value = value }]
 
   dd_log_collection = {
     enabled = true

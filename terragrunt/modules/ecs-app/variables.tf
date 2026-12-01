@@ -103,14 +103,20 @@ variable "datadog" {
   type = object({
     api_key_parameter_arn = string
     environment           = string
+    # Enables APM for OTLP traces. Error traces are kept regardless of sampling.
+    apm = optional(object({
+      sampling_percentage = number
+      rare_sampler        = optional(bool, false)
+    }))
   })
   default = null
 
   validation {
     condition = var.datadog == null ? true : (
       can(regex("^arn:[^:]+:ssm:[^:]+:[0-9]{12}:parameter/.+", var.datadog.api_key_parameter_arn)) &&
-      length(trimspace(var.datadog.environment)) > 0
+      length(trimspace(var.datadog.environment)) > 0 &&
+      (var.datadog.apm == null ? true : var.datadog.apm.sampling_percentage > 0 && var.datadog.apm.sampling_percentage <= 100)
     )
-    error_message = "Datadog requires an SSM parameter ARN and a nonempty environment."
+    error_message = "Datadog requires an SSM parameter ARN, a nonempty environment, and an APM sampling percentage in (0, 100]."
   }
 }

@@ -39,6 +39,11 @@ Existing OpenTelemetry instrumentation must export to this endpoint; installing
 the Agent does not add instrumentation to the app. The default setup does not
 include a separate OpenTelemetry Collector or automatically instrument APM.
 
+Set `datadog.apm = { sampling_percentage = 10, rare_sampler = true }` to have
+the Agent ingest OTLP traces. Send all traces from the app; the Agent samples
+them at `sampling_percentage` and keeps all error traces (error sampler capped at
+1000 traces per second). `rare_sampler` defaults to `false`.
+
 Application stdout/stderr uses `awsfirelens` and is sent directly to Datadog over
 TLS, with ECS metadata and service/environment tags. The router parses serialized
 JSON logs. App-specific fields may still need Datadog message/status remappers

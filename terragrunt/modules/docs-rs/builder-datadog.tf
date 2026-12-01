@@ -12,8 +12,10 @@ locals {
         logs_enabled = true
         otlp_config = {
           receiver = { protocols = { grpc = { endpoint = "127.0.0.1:4317" } } }
+          traces   = { probabilistic_sampler = { sampling_percentage = 100 } }
         }
-        apm_config = { enabled = false }
+        # A high error cap keeps every error trace; 0 would disable the error sampler.
+        apm_config = { enabled = true, errors_per_second = 1000 }
         # The controller is long-lived; crate sandboxes are numerous and transient.
         container_exclude_metrics = ["name:.*"]
         container_include_metrics = ["name:^docs-rs-builder$"]
