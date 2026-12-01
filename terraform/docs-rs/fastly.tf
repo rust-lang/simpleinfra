@@ -7,13 +7,20 @@ data "aws_ssm_parameter" "datadog_api_key" {
   name = "/prod/docs-rs/datadog-api-key"
 }
 
+locals {
+  # The WASM code is shared with the terragrunt `docs-rs-fastly` module.
+  compute_module_dir = "../../terragrunt/modules/docs-rs-fastly"
+  # The build script returns a path relative to the module directory.
+  package_path = "${local.compute_module_dir}/${trimprefix(data.external.package.result.path, "./")}"
+}
+
 data "external" "package" {
   program     = ["bash", "terraform-external-build.sh"]
-  working_dir = "./fastly-compute-docs-rs/bin"
+  working_dir = "${local.compute_module_dir}/compute/bin"
 }
 
 data "fastly_package_hash" "package" {
-  filename = data.external.package.result.path
+  filename = local.package_path
 }
 
 resource "fastly_configstore" "docs_rs" {
@@ -37,6 +44,9 @@ resource "fastly_configstore_entries" "docs_rs" {
     # should be less for test / staging environments
     hsts_max_age = "31557600"
 
+    # Datadog `env` tag for application and access logs.
+    datadog_env = "production"
+
     ngwaf_corp      = "rust_foundation"
     ngwaf_workspace = fastly_ngwaf_workspace.webapp.id
   }
@@ -47,6 +57,10 @@ resource "fastly_configstore_entries" "docs_rs" {
 
 resource "fastly_service_compute" "docs_rs" {
   name = local.domain_name
+
+  # The package reads `datadog_env` from the config store, so the entries must
+  # exist before a new package is activated.
+  depends_on = [fastly_configstore_entries.docs_rs]
 
   logging_datadog {
     name   = "application_logs"
@@ -105,7 +119,7 @@ resource "fastly_service_compute" "docs_rs" {
   }
 
   package {
-    filename         = data.external.package.result.path
+    filename         = local.package_path
     source_code_hash = data.fastly_package_hash.package.hash
   }
 }
