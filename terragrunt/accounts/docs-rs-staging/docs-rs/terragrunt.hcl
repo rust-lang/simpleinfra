@@ -37,5 +37,10 @@ inputs = {
     build_cpu_limit    = 3
     build_memory_limit = "6GiB"
   }
-  db_instance_class = "db.t4g.small" # 2 vCPUs. 2 GiB RAM.
+  db_instance_class = "db.t4g.small" # 2 vCPUs. 2 GiB RAM. max_connections < ~225 (RDS default: RAM/9531392).
+  db_pool = {
+    web     = { min_idle = 1, max_size = 10 }
+    watcher = { min_idle = 1, max_size = 10 }
+    builder = { min_idle = 1, max_size = 4 }
+  }
 }

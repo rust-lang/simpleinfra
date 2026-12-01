@@ -39,8 +39,8 @@ module "web" {
 
     # Size concurrency for the 0.25 vCPU web task, rather than the legacy daemon.
     DOCSRS_RENDER_THREADS = "1"
-    DOCSRS_MIN_POOL_IDLE  = "1"
-    DOCSRS_MAX_POOL_SIZE  = "10"
+    DOCSRS_MIN_POOL_IDLE  = tostring(var.db_pool.web.min_idle)
+    DOCSRS_MAX_POOL_SIZE  = tostring(var.db_pool.web.max_size)
   })
 
   computed_secrets = local.common_computed_secrets
