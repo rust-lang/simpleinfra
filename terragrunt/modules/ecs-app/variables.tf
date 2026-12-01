@@ -120,3 +120,9 @@ variable "datadog" {
     error_message = "Datadog requires an SSM parameter ARN, a nonempty environment, and an APM sampling percentage in (0, 100]."
   }
 }
+
+variable "deregistration_delay_s" {
+  type        = number
+  default     = 30
+  description = "How long the ALB lets in-flight requests finish on a deregistering task"
+}

@@ -10,6 +10,7 @@ resource "aws_lb" "lb" {
   security_groups            = [aws_security_group.lb.id]
   ip_address_type            = "dualstack"
   drop_invalid_header_fields = true
+  idle_timeout               = var.idle_timeout_s
 
   tags = {
     Name = var.cluster_name

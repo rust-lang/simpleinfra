@@ -2,6 +2,10 @@ terraform {
   source = "../../../modules//docs-rs"
 }
 
+locals {
+  web = read_terragrunt_config("../web-timeout.hcl").locals
+}
+
 include {
   path           = find_in_parent_folders()
   merge_strategy = "deep"
@@ -20,6 +24,7 @@ dependency "cluster" {
 }
 
 inputs = {
+  request_timeout_s         = local.web.request_timeout_s
   zone_id                   = dependency.dns_zone.outputs.id
   cluster_config            = dependency.cluster.outputs.config
   private_subnet_ids        = dependency.vpc.outputs.private_subnets

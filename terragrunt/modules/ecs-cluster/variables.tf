@@ -22,3 +22,9 @@ variable "subnet_ids" {
   type        = list(string)
   description = "The IDs of the subnets to attach to the load balancer"
 }
+
+variable "idle_timeout_s" {
+  type        = number
+  default     = 60
+  description = "ALB idle timeout in seconds; must exceed the slowest time-to-first-byte of any service on the cluster"
+}

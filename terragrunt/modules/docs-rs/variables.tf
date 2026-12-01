@@ -23,6 +23,7 @@ variable "cluster_config" {
     cluster_id                = string,
     lb_listener_arn           = string,
     lb_domain                 = string
+    lb_idle_timeout_s         = number
     service_security_group_id = string,
     subnet_ids                = list(string),
     vpc_id                    = string,
@@ -124,5 +125,15 @@ variable "builder_image_version" {
   validation {
     condition     = can(regex("^([A-Za-z0-9_][A-Za-z0-9_.-]{0,127}|sha256:[a-f0-9]{64})$", var.builder_image_version))
     error_message = "The builder image version must be an image tag or sha256 digest."
+  }
+}
+
+variable "request_timeout_s" {
+  type        = number
+  description = "Web server request timeout (time until response headers) in seconds"
+
+  validation {
+    condition     = var.cluster_config.lb_idle_timeout_s > var.request_timeout_s
+    error_message = "The cluster ALB idle timeout must be longer than request_timeout_s, or slow requests get a 504 from the ALB."
   }
 }

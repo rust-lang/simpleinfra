@@ -21,7 +21,7 @@ resource "aws_lb_target_group" "service" {
   port     = var.http_port
   protocol = "HTTP"
 
-  deregistration_delay = 30
+  deregistration_delay = var.deregistration_delay_s
 
   health_check {
     enabled             = true

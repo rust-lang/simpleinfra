@@ -79,3 +79,9 @@ variable "health_check_timeout" {
   type    = number
   default = 5
 }
+
+variable "deregistration_delay_s" {
+  type        = number
+  default     = 30
+  description = "How long the ALB lets in-flight requests finish on a deregistering task"
+}
