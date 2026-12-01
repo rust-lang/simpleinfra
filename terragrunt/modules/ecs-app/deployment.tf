@@ -47,9 +47,10 @@ module "ecs_service" {
   domains        = var.expose_http.domains
   zone_id        = var.expose_http.zone_id
 
-  health_check_path     = var.expose_http.health_check_path
-  health_check_interval = var.expose_http.health_check_interval
-  health_check_timeout  = var.expose_http.health_check_timeout
+  health_check_path      = var.expose_http.health_check_path
+  health_check_interval  = var.expose_http.health_check_interval
+  health_check_timeout   = var.expose_http.health_check_timeout
+  deregistration_delay_s = var.deregistration_delay_s
 
   additional_security_group_ids = var.additional_security_group_ids
 }

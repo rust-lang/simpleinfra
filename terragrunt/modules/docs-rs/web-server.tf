@@ -30,7 +30,7 @@ module "web" {
     # Leave space for the image and other files on the 40 GiB task disk.
     DOCSRS_ARCHIVE_INDEX_CACHE_MAX_SIZE = "10GiB"
 
-    DOCSRS_REQUEST_TIMEOUT               = "120s"
+    DOCSRS_REQUEST_TIMEOUT               = "${var.request_timeout_s}s"
     DOCSRS_REPORT_REQUEST_TIMEOUTS       = "true"
     CACHE_CONTROL_STALE_WHILE_REVALIDATE = "1d"
 
@@ -44,6 +44,9 @@ module "web" {
   })
 
   computed_secrets = local.common_computed_secrets
+
+  # Let in-flight requests run to their timeout while a task drains.
+  deregistration_delay_s = var.request_timeout_s + 10
 
   expose_http = {
     container_port = 80

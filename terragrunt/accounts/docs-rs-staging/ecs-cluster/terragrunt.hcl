@@ -2,6 +2,10 @@ terraform {
   source = "../../../modules//ecs-cluster"
 }
 
+locals {
+  web = read_terragrunt_config("../web-timeout.hcl").locals
+}
+
 include {
   path           = find_in_parent_folders()
   merge_strategy = "deep"
@@ -16,9 +20,10 @@ dependency "vpc" {
 }
 
 inputs = {
-  cluster_name = "docs-rs-staging"
+  idle_timeout_s       = local.web.request_timeout_s + 10
+  cluster_name         = "docs-rs-staging"
   load_balancer_domain = "ecs.${dependency.dns_zone.outputs.name}"
-  zone_id = dependency.dns_zone.outputs.id
-  vpc_id  = dependency.vpc.outputs.id
-  subnet_ids = dependency.vpc.outputs.public_subnets
+  zone_id              = dependency.dns_zone.outputs.id
+  vpc_id               = dependency.vpc.outputs.id
+  subnet_ids           = dependency.vpc.outputs.public_subnets
 }

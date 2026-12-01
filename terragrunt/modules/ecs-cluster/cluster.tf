@@ -7,6 +7,7 @@ locals {
     cluster_id                = aws_ecs_cluster.cluster.id
     lb_listener_arn           = aws_lb_listener.lb_https.arn
     lb_domain                 = var.load_balancer_domain
+    lb_idle_timeout_s         = var.idle_timeout_s
     service_security_group_id = aws_security_group.service.id
     subnet_ids                = var.subnet_ids
     vpc_id                    = var.vpc_id
