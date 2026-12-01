@@ -1,4 +1,5 @@
 terraform {
+  # Copy the whole repo: compute-static depends on crates/fastly-access-log.
   source = "${get_repo_root()}//terragrunt/modules/crates-io"
 }
 

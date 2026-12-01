@@ -29,7 +29,7 @@ resource "aws_cloudwatch_log_group" "image_builder" {
 }
 
 data "external" "image_builder" {
-  program = ["${path.module}/../../modules/aws-lambda/pack.py"]
+  program = ["${path.module}/../aws-lambda/pack.py"]
   query = {
     source_dir  = "${path.module}/lambda"
     destination = "/tmp/image-builder.zip"

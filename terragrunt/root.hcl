@@ -20,6 +20,13 @@ locals {
 
 terraform_version_constraint = ">= 1.10"
 
+# Units use the module named like their directory (e.g. a "wiz" unit uses
+# modules/wiz), unless they set their own terraform.source. Only
+# terragrunt/modules is copied, so modules may only reference files inside it.
+terraform {
+  source = "${get_parent_terragrunt_dir()}/modules//${basename(get_terragrunt_dir())}"
+}
+
 remote_state {
   backend = "s3"
   generate = {

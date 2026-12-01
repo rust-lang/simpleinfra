@@ -1,7 +1,3 @@
-terraform {
-  source = "../../../modules//datadog-aws"
-}
-
 include "root" {
   path = find_in_parent_folders("root.hcl")
 }
