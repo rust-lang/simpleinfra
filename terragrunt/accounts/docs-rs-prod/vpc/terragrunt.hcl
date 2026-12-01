@@ -3,8 +3,7 @@ terraform {
 }
 
 include "root" {
-  path           = find_in_parent_folders("root.hcl")
-  merge_strategy = "deep"
+  path = find_in_parent_folders("root.hcl")
 }
 
 dependency "dns_zone" {

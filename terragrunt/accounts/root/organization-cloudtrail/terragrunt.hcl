@@ -3,8 +3,7 @@ terraform {
 }
 
 include "root" {
-  path           = find_in_parent_folders("root.hcl")
-  merge_strategy = "deep"
+  path = find_in_parent_folders("root.hcl")
 }
 
 # CloudTrail trusted access must be enabled before creating an organization trail.
