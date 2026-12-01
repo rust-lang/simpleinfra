@@ -6,8 +6,8 @@ locals {
   web = read_terragrunt_config("../web-timeout.hcl").locals
 }
 
-include {
-  path           = find_in_parent_folders()
+include "root" {
+  path           = find_in_parent_folders("root.hcl")
   merge_strategy = "deep"
 }
 
