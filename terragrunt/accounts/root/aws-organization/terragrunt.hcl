@@ -34,40 +34,40 @@ inputs = {
       groups      = ["infra"]
     }
     "abibroom" = {
-      given_name = "Abi"
+      given_name  = "Abi"
       family_name = "Broom"
-      email = "abibroom@rustfoundation.org"
-      groups = ["billing"]
+      email       = "abibroom@rustfoundation.org"
+      groups      = ["billing"]
     }
     "walterpearce" = {
-      given_name = "Walter"
+      given_name  = "Walter"
       family_name = "Pearce"
-      email = "walterpearce@rustfoundation.org"
-      groups = ["foundation"]
+      email       = "walterpearce@rustfoundation.org"
+      groups      = ["foundation"]
     }
     "kobzol" = {
-      given_name = "Jakub"
+      given_name  = "Jakub"
       family_name = "Beránek"
-      email = "berykubik@gmail.com"
-      groups = ["infra", "triagebot", "ci-staging-admin", "rustup"]
+      email       = "berykubik@gmail.com"
+      groups      = ["infra", "triagebot", "ci-staging-admin", "rustup"]
     }
     "tobias" = {
-      given_name = "Tobias"
+      given_name  = "Tobias"
       family_name = "Bieniek"
-      email = "tobias@bieniek.cloud"
-      groups = ["crates-io"]
+      email       = "tobias@bieniek.cloud"
+      groups      = ["crates-io"]
     }
     "adam" = {
-      given_name = "Adam"
+      given_name  = "Adam"
       family_name = "Harvey"
-      email = "adam@adamharvey.name"
-      groups = ["crates-io"]
+      email       = "adam@adamharvey.name"
+      groups      = ["crates-io"]
     }
     "apiraino" = {
-      given_name = "apiraino"
+      given_name  = "apiraino"
       family_name = "n/a"
-      email = "apiraino@protonmail.com"
-      groups = ["triagebot"]
+      email       = "apiraino@protonmail.com"
+      groups      = ["triagebot"]
     }
     "marcoieni" = {
       given_name  = "Marco",
@@ -154,10 +154,10 @@ inputs = {
       groups      = ["docs-rs"]
     }
     "davidwood" = {
-      given_name = "David"
+      given_name  = "David"
       family_name = "Wood"
-      email = "davidwood@rustfoundation.org"
-      groups = ["billing", "foundation"]
+      email       = "davidwood@rustfoundation.org"
+      groups      = ["billing", "foundation"]
     }
   }
 }

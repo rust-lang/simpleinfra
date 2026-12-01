@@ -15,8 +15,8 @@ inputs = {
   index_domain_name  = "index.crates.io"
   dns_apex           = true
 
-  static_bucket_name     = "crates-io"
-  index_bucket_name      = "crates-io-index"
+  static_bucket_name = "crates-io"
+  index_bucket_name  = "crates-io-index"
 
   static_ttl = 31536000 // 1 year
 
@@ -27,15 +27,15 @@ inputs = {
   strict_security_headers = true
 
   static_cloudfront_weight = 1
-  static_fastly_weight = 255
+  static_fastly_weight     = 255
 
   index_cloudfront_weight = 1
-  index_fastly_weight = 255
+  index_fastly_weight     = 255
 
   # Disable cloudfront to ensure Fastly NGWAF is protecting crates.io.
   webapp_cloudfront_enabled = false
-  webapp_cloudfront_weight = 0
-  webapp_fastly_weight = 100
+  webapp_cloudfront_weight  = 0
+  webapp_fastly_weight      = 100
 
   cdn_log_event_queue_arn = "arn:aws:sqs:us-west-1:365596307002:cdn-log-event-queue"
 }

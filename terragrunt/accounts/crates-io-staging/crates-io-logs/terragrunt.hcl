@@ -9,5 +9,5 @@ include "root" {
 
 inputs = {
   bucket_account = 890664054962
-  bucket_arn = "arn:aws:s3:::rust-staging-crates-io-logs"
+  bucket_arn     = "arn:aws:s3:::rust-staging-crates-io-logs"
 }

@@ -8,7 +8,7 @@ include "root" {
 }
 
 include "azure" {
-  path = find_in_parent_folders("azure-provider.hcl")
+  path           = find_in_parent_folders("azure-provider.hcl")
   merge_strategy = "deep"
 }
 
@@ -18,6 +18,6 @@ dependency "resource_group" {
 
 inputs = {
   resource_group_name = dependency.resource_group.outputs.name
-  location = "West Europe"
-  instances = { }
+  location            = "West Europe"
+  instances           = {}
 }

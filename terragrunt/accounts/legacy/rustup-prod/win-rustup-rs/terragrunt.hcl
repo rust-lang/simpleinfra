@@ -8,6 +8,6 @@ include "root" {
 }
 
 inputs = {
-  domain_name = "win.rustup.rs"
+  domain_name   = "win.rustup.rs"
   static_bucket = "static-rust-lang-org"
 }
