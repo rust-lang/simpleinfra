@@ -56,6 +56,8 @@ variable "expose_http" {
     health_check_path     = string
     health_check_interval = number
     health_check_timeout  = number
+
+    health_check_grace_period_seconds = optional(number, 0)
   })
 }
 
