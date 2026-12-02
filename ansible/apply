@@ -23,6 +23,20 @@ import platform
 
 BASE_PATH = pathlib.Path(__file__).resolve().parent
 
+# The SSM parameters read by the playbooks live in the legacy AWS account.
+# Keep in sync with the profile in terragrunt/accounts/legacy/account.json.
+AWS_PROFILE = "legacy"
+
+# If any of these is set, AWS_PROFILE is left untouched: the amazon.aws
+# lookups refuse to combine a profile with credentials.
+AWS_ENV_VARS = (
+    "AWS_PROFILE",
+    "AWS_DEFAULT_PROFILE",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+)
+
 
 def install_ansible_galaxy_dependencies():
     requirements = BASE_PATH / "requirements.yml"
@@ -81,6 +95,8 @@ def run_playbook(args):
             ansible_args += [f"-{'v' * args.verbose}"]
 
         env = os.environ.copy()
+        if not any(env.get(var) for var in AWS_ENV_VARS):
+            env["AWS_PROFILE"] = AWS_PROFILE
         # Set environment variable if running on macOS to avoid python crash
         if platform.system() == "Darwin":
             env["OBJC_DISABLE_INITIALIZE_FORK_SAFETY"] = "true"
