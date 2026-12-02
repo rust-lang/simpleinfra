@@ -1,10 +1,6 @@
 {
     "aws": {
         "profile": "rust-root",
-        "regions": [
-            {
-                "region": "us-east-1"
-            }
-        ]
+        "default_region": "us-east-1"
     }
 }

@@ -40,18 +40,24 @@ remote_state {
   }
 }
 
+# The unaliased default `aws` provider uses the account's default_region. Each
+# of the optional extra_regions gets a provider aliased after the region name,
+# e.g. `aws.us-east-1`.
 generate "providers" {
   path      = "terragrunt-generated-provider.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOT
-%{for region in local.aws.regions~}
 
 provider "aws" {
-  region = "${region.region}"
+  region  = "${local.aws.default_region}"
   profile = "${local.aws.profile}"
-%{if can(region.alias)~}
-  alias = "${region.alias}"
-%{endif~}
+}
+%{for region in try(local.aws.extra_regions, [])~}
+
+provider "aws" {
+  region  = "${region}"
+  profile = "${local.aws.profile}"
+  alias   = "${region}"
 }
 %{endfor~}
 EOT

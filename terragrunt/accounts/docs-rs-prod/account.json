@@ -1,14 +1,7 @@
 {
     "aws": {
         "profile": "docs-rs-prod",
-        "regions": [
-            {
-                "region": "us-east-1"
-            },
-            {
-                "region": "us-west-1",
-                "alias": "west1"
-            }
-        ]
+        "default_region": "us-east-1",
+        "extra_regions": ["us-west-1"]
     }
 }

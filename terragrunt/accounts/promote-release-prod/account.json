@@ -1,10 +1,6 @@
 {
     "aws": {
         "profile": "promote-release-prod",
-        "regions": [
-            {
-                "region": "us-east-2"
-            }
-        ]
+        "default_region": "us-east-2"
     }
 }
