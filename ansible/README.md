@@ -7,7 +7,19 @@ managed by the Rust Infrastructure team.
 
 To execute a playbook you'll need to have
 [uv](https://docs.astral.sh/uv/) version `0.13.6` or newer installed on the local
-machine and, if the environment requires it, AWS credentials.
+machine.
+
+The `prod` and `staging` environments read secrets from AWS SSM in the legacy
+AWS account, so `./apply` uses the `legacy` AWS profile (see how to [configure
+it](../terragrunt/README.md#configure-aws-profiles)). Log in before running it:
+
+```
+aws sso login --profile legacy
+```
+
+If an AWS profile or AWS credentials are already set through environment
+variables (`AWS_PROFILE`, `AWS_DEFAULT_PROFILE`, `AWS_ACCESS_KEY_ID`,
+`AWS_SECRET_ACCESS_KEY` or `AWS_SESSION_TOKEN`), `./apply` uses them instead.
 
 Then you can execute this command:
 
