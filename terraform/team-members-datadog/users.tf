@@ -16,6 +16,10 @@ locals {
       login = "davidwood@rustfoundation.org"
       name  = "David Wood"
     }
+    "eh2407" = {
+      login = "jacobfinkelman@rustfoundation.org"
+      name  = "Jacob Finkelman"
+    }
     "eth3lbert" = {
       login = "eth3lbert@gmail.com"
       name  = "eth3lbert"
