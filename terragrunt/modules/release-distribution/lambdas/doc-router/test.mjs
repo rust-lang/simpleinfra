@@ -6,28 +6,18 @@ import { test } from "node:test";
 import assert from "node:assert";
 import lambda from "./index.js";
 
-function invokeHandler(uri) {
-  return new Promise((resolve) => {
-    const callback = (_, response) => {
-      resolve(response);
-    };
-
-    // Invoke the lambda handler with an event containing the request URI
-    lambda.handler(
+async function invokeHandler(uri) {
+  // Invoke the lambda handler with an event containing the request URI
+  return await lambda.handler({
+    Records: [
       {
-        Records: [
-          {
-            cf: {
-              request: {
-                uri,
-              },
-            },
+        cf: {
+          request: {
+            uri,
           },
-        ],
+        },
       },
-      undefined,
-      callback
-    );
+    ],
   });
 }
 
@@ -36,6 +26,8 @@ test("example expected redirects", async (t) => {
     // root
     { from: "/", to: "/stable/" },
     { from: "/index.html", to: "/stable/" },
+    // minor versions get patch version 0
+    { from: "/1.2/std/", to: "/1.2.0/std/" },
     // crate redirects
     { from: "/regex", to: "https://docs.rs/regex" },
     { from: "/log", to: "https://docs.rs/log" },
@@ -79,4 +71,24 @@ test("ensure the default rewrite to /stable", async (t) => {
 test("ensure no infinite redirect for /doc[^/]", async (t) => {
   const request = await invokeHandler("/docs/std");
   assert.strictEqual(request.uri, "/stable/docs/std");
+});
+
+test("pass through requests that need no rewrite", async (t) => {
+  const uris = [
+    // patch versioned docs
+    "/1.2.3/std/",
+    // channels
+    "/stable/std/",
+    "/beta/",
+    "/nightly/std/",
+    // special files
+    "/favicon.ico",
+    "/google49c5ce1b6ff59509.html",
+  ];
+
+  for (const uri of uris) {
+    await t.test(`pass through ${uri}`, async (t) => {
+      assert.deepStrictEqual(await invokeHandler(uri), { uri });
+    });
+  }
 });
