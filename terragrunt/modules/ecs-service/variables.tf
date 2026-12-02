@@ -75,6 +75,12 @@ variable "health_check_interval" {
   default = 30
 }
 
+variable "health_check_grace_period_seconds" {
+  description = "Seconds ECS ignores failing ALB health checks after a task starts"
+  type        = number
+  default     = 0
+}
+
 variable "health_check_timeout" {
   type    = number
   default = 5

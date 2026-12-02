@@ -9,6 +9,8 @@ resource "aws_ecs_service" "service" {
   deployment_minimum_healthy_percent = var.deployment_minimum_healty_percent
   deployment_maximum_percent         = var.deployment_maximum_percent
 
+  health_check_grace_period_seconds = var.health_check_grace_period_seconds
+
   enable_ecs_managed_tags = true
 
   load_balancer {

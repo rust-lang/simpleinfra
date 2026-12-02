@@ -57,6 +57,9 @@ module "web" {
     health_check_path     = "/-/health"
     health_check_interval = 5
     health_check_timeout  = 2
+
+    # Startup fills the DB pool to DOCSRS_MIN_POOL_IDLE before serving.
+    health_check_grace_period_seconds = 60
   }
 
   # Allow database access
