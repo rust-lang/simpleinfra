@@ -3,5 +3,5 @@ include "root" {
 }
 
 inputs = {
-  env = "staging"
+  env = "prod"
 }
