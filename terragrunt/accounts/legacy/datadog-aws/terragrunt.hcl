@@ -3,8 +3,7 @@ include "root" {
 }
 
 inputs = {
-  env            = "prod"
-  s3_log_buckets = []
+  env = "prod"
 
   datadog_archives = {
     bucket = "static-rust-lang-org-datadog-archives"
