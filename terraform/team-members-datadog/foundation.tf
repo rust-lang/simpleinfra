@@ -2,6 +2,7 @@ locals {
   foundation = {
     "adam"      = local.users.adam
     "david"     = local.users.david
+    "eh2407"    = local.users.eh2407
     "jess"      = local.users.jess
     "marcoieni" = local.users.marcoieni
     "tobias"    = local.users.tobias
