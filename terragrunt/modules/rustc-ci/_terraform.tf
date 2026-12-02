@@ -22,9 +22,10 @@ provider "github" {
 data "terraform_remote_state" "shared" {
   backend = "s3"
   config = {
-    bucket = "rust-terraform"
-    key    = "simpleinfra/shared.tfstate"
-    region = "us-west-1"
+    profile = "legacy"
+    bucket  = "rust-terraform"
+    key     = "simpleinfra/shared.tfstate"
+    region  = "us-west-1"
   }
 }
 

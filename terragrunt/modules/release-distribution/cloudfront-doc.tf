@@ -1,7 +1,7 @@
 module "lambda_doc_router" {
   source = "../aws-lambda"
   providers = {
-    aws = aws.east1
+    aws = aws.us-east-1
   }
 
   name       = "${local.name}--doc-router"

@@ -9,12 +9,10 @@ locals {
   state_name = trimprefix(get_terragrunt_dir(), local.account_dir)
 
   # Terragrunt's get_aws_account_id() can't use a specific AWS profile, so the
-  # account ID comes from the AWS CLI instead. Accounts without a profile use
-  # the ambient credentials.
-  profile_args = local.aws.profile == null ? [] : ["--profile", local.aws.profile]
+  # account ID comes from the AWS CLI instead.
   account_id = trimspace(run_cmd(
     "--terragrunt-quiet", "aws", "sts", "get-caller-identity",
-    concat(local.profile_args, ["--output", "text", "--query", "Account"])...
+    "--profile", local.aws.profile, "--output", "text", "--query", "Account"
   ))
 }
 
@@ -50,9 +48,7 @@ generate "providers" {
 
 provider "aws" {
   region = "${region.region}"
-%{if local.aws.profile != null~}
   profile = "${local.aws.profile}"
-%{endif~}
 %{if can(region.alias)~}
   alias = "${region.alias}"
 %{endif~}

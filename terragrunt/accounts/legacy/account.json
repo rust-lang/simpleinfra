@@ -1,6 +1,6 @@
 {
     "aws": {
-        "profile": null,
+        "profile": "legacy",
         "regions": [
             {
                 "region": "us-west-1"

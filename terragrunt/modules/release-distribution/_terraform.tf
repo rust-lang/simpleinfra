@@ -3,17 +3,13 @@ terraform {
 
   required_providers {
     aws = {
-      source  = "hashicorp/aws"
-      version = "~> 5.64"
+      source                = "hashicorp/aws"
+      version               = "~> 5.64"
+      configuration_aliases = [aws.us-east-1]
     }
     fastly = {
       source  = "fastly/fastly"
       version = "~> 8.6"
     }
   }
-}
-
-provider "aws" {
-  alias  = "east1"
-  region = "us-east-1"
 }
