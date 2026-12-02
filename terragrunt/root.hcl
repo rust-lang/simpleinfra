@@ -40,17 +40,19 @@ remote_state {
   }
 }
 
+# The first region in account.json is the default "aws" provider. Every other
+# region gets a provider aliased by its name, e.g. aws.us-east-1.
 generate "providers" {
   path      = "terragrunt-generated-provider.tf"
   if_exists = "overwrite_terragrunt"
   contents  = <<EOT
-%{for region in local.aws.regions~}
+%{for i, region in local.aws.regions~}
 
 provider "aws" {
-  region = "${region.region}"
+  region = "${region}"
   profile = "${local.aws.profile}"
-%{if can(region.alias)~}
-  alias = "${region.alias}"
+%{if i > 0~}
+  alias = "${region}"
 %{endif~}
 }
 %{endfor~}

@@ -135,6 +135,10 @@ Each account in `./accounts` has a `account.json` file that contains the name of
 the respective profile. In the above example, `./account/root/account.json` sets
 the profile name to `rust-root`.
 
+`account.json` also lists the account's AWS regions. The first one is the
+default `aws` provider; every other region gets a provider aliased by its name,
+e.g. `aws.us-east-1`, so keep the default region first.
+
 The `sso_account_id` can be found in the [web interface](https://rust-lang.awsapps.com/start/#/?tab=accounts)
 of AWS SSO. Open the `sso_start_url` in a browser, log in, and you'll see a list
 of accounts with their respective account ids.

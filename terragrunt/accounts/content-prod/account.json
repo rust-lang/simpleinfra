@@ -1,14 +1,6 @@
 {
     "aws": {
         "profile": "content-prod",
-        "regions": [
-            {
-                "region": "us-east-2"
-            },
-            {
-                "region": "us-east-1",
-                "alias": "us-east-1"
-            }
-        ]
+        "regions": ["us-east-2", "us-east-1"]
     }
 }

@@ -1,14 +1,6 @@
 {
     "aws": {
         "profile": "docs-rs-staging",
-        "regions": [
-            {
-                "region": "us-east-1"
-            },
-            {
-                "region": "us-west-1",
-                "alias": "west1"
-            }
-        ]
+        "regions": ["us-east-1", "us-west-1"]
     }
 }

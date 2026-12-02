@@ -1,10 +1,6 @@
 {
     "aws": {
         "profile": "dev-desktops-prod",
-        "regions": [
-            {
-                "region": "us-east-1"
-            }
-        ]
+        "regions": ["us-east-1"]
     }
 }

@@ -5,7 +5,7 @@ terraform {
     aws = {
       source                = "hashicorp/aws"
       version               = "~> 6.27"
-      configuration_aliases = [aws.west1]
+      configuration_aliases = [aws.us-west-1]
     }
     random = {
       source  = "hashicorp/random"

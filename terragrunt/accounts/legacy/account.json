@@ -1,18 +1,6 @@
 {
     "aws": {
         "profile": "legacy",
-        "regions": [
-            {
-                "region": "us-west-1"
-            },
-            {
-                "region": "us-east-1",
-                "alias": "us-east-1"
-            },
-            {
-                "region": "eu-west-1",
-                "alias": "eu-west-1"
-            }
-        ]
+        "regions": ["us-west-1", "us-east-1", "eu-west-1"]
     }
 }

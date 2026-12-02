@@ -1,14 +1,6 @@
 {
     "aws": {
         "profile": "crates-io-prod",
-        "regions": [
-            {
-                "region": "us-west-1"
-            },
-            {
-                "region": "us-east-1",
-                "alias": "us-east-1"
-            }
-        ]
+        "regions": ["us-west-1", "us-east-1"]
     }
 }
