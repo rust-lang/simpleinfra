@@ -50,6 +50,12 @@ instances of the [`dev-desktops-azure`](./modules/dev-desktops-azure) module.
 While these modules are deployed to Azure, their state is stored inside the
 parent AWS account.
 
+Each account directory has an `account.json` file that configures the AWS
+providers of its states. `default_region` is the region of the default `aws`
+provider, and the optional `extra_regions` lists the other regions that need a
+provider. Each extra region gets a provider aliased after its name, e.g.
+`aws.us-east-1`.
+
 ### `modules`
 
 The `modules` subdirectory contains the _configuration_ for our infrastructure.

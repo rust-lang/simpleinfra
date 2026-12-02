@@ -136,7 +136,7 @@ resource "aws_cloudwatch_log_resource_policy" "datasync_s3_migration" {
 }
 
 resource "aws_datasync_location_s3" "migration_source" {
-  provider = aws.west1
+  provider = aws.us-west-1
   count    = var.s3_migration_enabled ? 1 : 0
 
   s3_bucket_arn = "arn:aws:s3:::${var.s3_migration_source_bucket_name}"
