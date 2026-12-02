@@ -1,7 +1,7 @@
 'use strict';
 
 // Generate HTTP redirect response with 301 status code and Location header.
-function redirect(url, body, callback) {
+function redirect(url, body) {
     const response = {
         status: '301',
         statusDescription: 'Moved Permanently',
@@ -13,15 +13,15 @@ function redirect(url, body, callback) {
         },
         body: body,
     };
-    callback(null, response);
+    return response;
 }
 
-exports.handler = (event, context, callback) => {
+exports.handler = async (event) => {
     const request = event.Records[0].cf.request;
 
     if (/^\/dist\/\d{4}-\d{2}-\d{2}(\/|\/index.html)?$/.test(request.uri)) {
         request.uri = '/list-files.html';
-        return callback(null, request);
+        return request;
     }
 
     // Rewrite `/rustup.sh` to `https://sh.rustup.rs`
@@ -32,7 +32,7 @@ echo "The location of rustup.sh has moved."
 echo "Run the following command to install from the new location:"
 echo "    curl https://sh.rustup.rs -sSf | sh"
 `;
-        return redirect('https://sh.rustup.rs', body, callback);
+        return redirect('https://sh.rustup.rs', body);
     }
 
     // Links to `/doc/master/*` are probably from old external sources, so send
@@ -43,8 +43,8 @@ echo "    curl https://sh.rustup.rs -sSf | sh"
         // URI. 11 is the length of '/doc/master'.
         const newUri = 'https://doc.rust-lang.org/stable' + request.uri.slice(11);
         const body = "The documentation now lives under doc.rust-lang.org";
-        return redirect(newUri, body, callback);
+        return redirect(newUri, body);
     }
 
-    callback(null, request);
+    return request;
 };

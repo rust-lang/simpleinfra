@@ -118,7 +118,9 @@ jobs:
           node-version: 24
       - name: Run tests
         run: |
-          node --test terragrunt/modules/release-distribution/lambdas/doc-router/test.mjs
+          node --test \
+            terragrunt/modules/release-distribution/lambdas/doc-router/test.mjs \
+            terragrunt/modules/release-distribution/lambdas/static-router/test.mjs
 
   devcontainers:
     name: devcontainers

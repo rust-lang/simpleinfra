@@ -28,7 +28,7 @@ const PREFIXES = [
 ];
 
 // Generate HTTP redirect response with 301 status code and Location header.
-function redirect(url, callback) {
+function redirect(url) {
     const response = {
         status: '301',
         statusDescription: 'Moved Permanently',
@@ -39,11 +39,11 @@ function redirect(url, callback) {
             }],
         },
     };
-    callback(null, response);
+    return response;
 }
 
 // Generate HTTP redirect response with 302 status code and Location header
-function temp_redirect(url, callback) {
+function temp_redirect(url) {
     const response = {
         status: '302',
         statusDescription: 'Found',
@@ -54,33 +54,33 @@ function temp_redirect(url, callback) {
             }],
         },
     };
-    callback(null, response);
+    return response;
 }
 
-exports.handler = (event, context, callback) => {
+exports.handler = async (event) => {
     const request = event.Records[0].cf.request;
     console.log("request.uri = " + request.uri);
 
     // Redirect `/` to the /stable/ page
     if (request.uri === '/' || request.uri === '/index.html') {
-        return temp_redirect('/stable/', callback);
+        return temp_redirect('/stable/');
     }
 
     // Forward patch versioned documentation as-is.
     if (/^\/(\d+)\.(\d+)\.(\d+)\/(.*)/.test(request.uri)) {
-        return callback(null, request);
+        return request;
     }
     // Include patch version 0 if minor versioned documentation is requested
     const minor_versioned_pattern = /^\/(\d+)\.(\d+)\/(.*)/
     if (minor_versioned_pattern.test(request.uri)) {
         const patched_uri = request.uri.replace(minor_versioned_pattern, "/$1.$2.0/$3");
-        return temp_redirect(patched_uri, callback);
+        return temp_redirect(patched_uri);
     }
 
     for (let i = 0; i < CRATE_REDIRECTS.length; i++) {
         const crate = CRATE_REDIRECTS[i];
         if (request.uri.startsWith('/' + crate)) {
-            return redirect('https://docs.rs' + request.uri, callback);
+            return redirect('https://docs.rs' + request.uri);
         }
     }
 
@@ -91,7 +91,7 @@ exports.handler = (event, context, callback) => {
         // Rewrite `/trpl` to `/stable/book`
         if (request.uri.startsWith(prefix + '/trpl')) {
             const path = request.uri.slice(prefix.length + 5);
-            return redirect(newPrefix + '/book' + path, callback);
+            return redirect(newPrefix + '/book' + path);
         }
 
         // Rewrite `/adv-book` to `/stable/nomicon`
@@ -99,14 +99,14 @@ exports.handler = (event, context, callback) => {
             const name = NOMICON_REDIRECTS[j];
             if (request.uri.startsWith(prefix + '/' + name)) {
                 const path = request.uri.slice(prefix.length + 1 + name.length);
-                return redirect(newPrefix + '/nomicon' + path, callback);
+                return redirect(newPrefix + '/nomicon' + path);
             }
         }
     }
 
     // Rewrite `/master` to `/nightly`
     if (request.uri.startsWith('/master')) {
-        return redirect('/nightly' + request.uri.slice(7), callback);
+        return redirect('/nightly' + request.uri.slice(7));
     }
 
     // Docs used to be under /doc, so redirect those for now
@@ -116,24 +116,24 @@ exports.handler = (event, context, callback) => {
         // to `https://example.com`.
         const redirectTarget = request.uri.slice(4).replace(/\/+/g, '/');
 
-        return redirect(redirectTarget, callback);
+        return redirect(redirectTarget);
     }
 
     // The `/stable`, `/beta`, and `/nightly` urls are all workable as-is
     if (request.uri.startsWith('/stable') ||
         request.uri.startsWith('/beta') ||
         request.uri.startsWith('/nightly')) {
-        return callback(null, request);
+        return request;
     }
 
     // Special files that are located at `/doc/$file`, they aren't published
     // with all the releases
     if (request.uri === '/favicon.ico' ||
         request.uri === '/google49c5ce1b6ff59509.html') {
-        return callback(null, request);
+        return request;
     }
 
     // Everything else looks under `/stable` automatically for docs
     request.uri = '/stable' + request.uri;
-    callback(null, request);
+    return request;
 };
