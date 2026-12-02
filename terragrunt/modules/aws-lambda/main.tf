@@ -2,7 +2,7 @@ terraform {
   required_providers {
     aws = {
       source  = "hashicorp/aws"
-      version = "~> 5.64"
+      version = "~> 6.0"
     }
   }
 }
@@ -13,7 +13,7 @@ data "external" "source_zip" {
   program = ["${path.module}/pack.py"]
   query = {
     source_dir  = var.source_dir,
-    destination = "${path.module}/packages/${data.aws_region.current.name}/${var.name}.zip"
+    destination = "${path.module}/packages/${data.aws_region.current.region}/${var.name}.zip"
   }
 }
 
