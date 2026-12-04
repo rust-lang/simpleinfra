@@ -8,7 +8,7 @@ terraform {
     }
     fastly = {
       source  = "fastly/fastly"
-      version = "~> 8.6"
+      version = ">= 8.6, < 11"
     }
   }
 }

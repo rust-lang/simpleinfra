@@ -7,7 +7,7 @@ terraform {
     }
     fastly = {
       source  = "fastly/fastly"
-      version = "~> 8.6"
+      version = "~> 10.5"
     }
   }
 }
@@ -123,5 +123,15 @@ variable "env" {
   validation {
     condition     = contains(["staging", "prod"], var.env)
     error_message = "The environment must be 'staging' or 'prod'."
+  }
+}
+
+variable "fastly_backend_pq_kex" {
+  description = "Offer post-quantum key exchange on TLS 1.3 connections from Fastly to origins (VCL services only). One of true, false, default."
+  type        = string
+  default     = "default"
+  validation {
+    condition     = contains(["true", "false", "default"], var.fastly_backend_pq_kex)
+    error_message = "Must be one of 'true', 'false', or 'default'."
   }
 }

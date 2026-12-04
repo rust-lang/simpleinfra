@@ -66,6 +66,7 @@ resource "fastly_service_vcl" "webapp" {
     use_ssl           = true
     port              = 443
     ssl_cert_hostname = var.webapp_origin_domain
+    ssl_enable_pq_kex = var.fastly_backend_pq_kex
 
     # Close idle connections before the Heroku origin does, avoiding
     # attempts to reuse a connection that Heroku is concurrently closing

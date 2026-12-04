@@ -30,6 +30,8 @@ data "fastly_package_hash" "package" {
   filename = data.external.package.result.path
 }
 
+# Note: `ssl_enable_pq_kex` (post-quantum key exchange to origins) is only
+# supported by the Fastly provider on VCL backends, so it is not set here.
 resource "fastly_service_compute" "static" {
   name = var.static_domain_name
 

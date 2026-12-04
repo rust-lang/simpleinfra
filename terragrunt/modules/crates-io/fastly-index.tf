@@ -29,6 +29,7 @@ resource "fastly_service_vcl" "index" {
     use_ssl           = true
     port              = 443
     ssl_cert_hostname = aws_s3_bucket.index.bucket_regional_domain_name
+    ssl_enable_pq_kex = var.fastly_backend_pq_kex
   }
 
   default_ttl = local.index_default_ttl

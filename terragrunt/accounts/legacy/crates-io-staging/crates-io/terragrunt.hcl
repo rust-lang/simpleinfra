@@ -35,5 +35,7 @@ inputs = {
   webapp_cloudfront_weight  = 0
   webapp_fastly_weight      = 100
 
+  fastly_backend_pq_kex = "true"
+
   cdn_log_event_queue_arn = "arn:aws:sqs:us-west-1:359172468976:cdn-log-event-queue"
 }

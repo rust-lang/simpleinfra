@@ -56,6 +56,17 @@ openssl rand -hex 32
 
 Heroku has the same token stored in the Config Vars as `CRATES_ORIGIN_AUTH_TOKEN`.
 
+### Post-quantum key exchange to origins
+
+`fastly_backend_pq_kex` sets `ssl_enable_pq_kex` on the backends of the Fastly
+VCL services (`crates.io` webapp and `index.crates.io`). It controls whether
+Fastly offers post-quantum key exchange on TLS 1.3 connections **to the
+origins** (Heroku and S3); it does not affect client-facing TLS. Valid values
+are `true`, `false` and `default` (follow the Fastly platform default).
+
+The `static.crates.io` Compute service is not covered, because the Fastly
+provider only supports this setting on VCL backends.
+
 ## `index.crates.io`
 
 ```mermaid
