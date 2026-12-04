@@ -41,7 +41,7 @@ resource "aws_lb_listener" "primary" {
   port              = "443"
   protocol          = "TLS"
   certificate_arn   = aws_acm_certificate.primary.arn
-  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-2021-06"
+  ssl_policy        = "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09"
   alpn_policy       = "HTTP2Preferred"
 
   default_action {
