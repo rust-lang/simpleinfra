@@ -26,6 +26,8 @@
           - "node_exporter-{{ node_exporter_version }}.linux-{{ node_exporter_archs[ansible_architecture].name }}/node_exporter"
       notify:
         - restart-node_exporter
+      # get_url doesn't download anything in check mode, so there is no archive to extract.
+      when: not ansible_check_mode
 
     - name: cleanup node_exporter installation files
       file:

@@ -3,10 +3,13 @@
 - name: Discover kernel
   command: uname -r
   register: kernel
+  # Run in check mode too, otherwise stdout is empty and we try to install `linux-tools-`.
+  check_mode: false
 
 - name: Discover kernel flavor
   shell: uname -r | awk -F- '{print $NF}'
   register: kernel_flavor
+  check_mode: false
 
 - name: Install packages
   apt:
@@ -150,6 +153,8 @@
   register: kernel_modules_extra
   changed_when: false
   failed_when: false
+  # Run in check mode too, otherwise rc is always 0 and we pick the wrong package.
+  check_mode: false
 
 # So far, GCP machines running with kernel 6.x.y
 - name: Install split kernel modules on cloud machines
