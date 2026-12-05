@@ -39,7 +39,12 @@ inputs = {
     volume_iops       = 8000
     volume_throughput = 1000
   }
-  db_instance_class = "db.m6i.large" # 2 vCPUs. 8 GiB RAM.
+  db_instance_class = "db.m6i.large" # 2 vCPUs. 8 GiB RAM. max_connections < ~900 (RDS default: RAM/9531392).
+  db_pool = {
+    web     = { min_idle = 1, max_size = 10 }
+    watcher = { min_idle = 1, max_size = 10 }
+    builder = { min_idle = 1, max_size = 4 }
+  }
 
   # One-time ~10TB migration from the legacy bucket managed in terraform/docs-rs.
   s3_migration_enabled            = true
