@@ -51,7 +51,8 @@ flowchart LR
 ```
 
 The web frontend runs on ECS/Fargate behind an Application Load Balancer, with
-DNS records in [Route 53]. This module does not provision a CDN. The web service
+DNS records in [Route 53]. This module does not provision a CDN; see
+[`docs-rs-fastly`](../docs-rs-fastly/README.md). The web service
 has two desired tasks in both environments. Each task has 1 vCPU, 2 GiB memory
 including sidecars, and a local archive-index cache. ALB health checks use
 `/-/health`. Each task uses PostgreSQL and S3.
@@ -187,8 +188,8 @@ ECS modules.
 
 The Agent collects task/container metrics and receives application OpenTelemetry
 metrics at `http://localhost:4317`. FireLens ships JSON application logs to
-Datadog, tagged with the task's service name and GitHub deployment environment
-(`env:staging` or `env:production`). Agent logs also use FireLens; upstream does
+Datadog, tagged with the task's service name and `datadog_environment`
+(`env:staging` or `env:prod`). Agent logs also use FireLens; upstream does
 not ship router stdout/stderr. Application logs are available in Datadog only.
 Standalone admin, release, and watcher tasks use the same configuration as their
 definitions.

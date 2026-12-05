@@ -1,10 +1,10 @@
-use crate::{DATADOG_APP, DATADOG_ENV, DATADOG_SERVICE};
+use crate::{DATADOG_APP, DATADOG_SERVICE};
 use fastly::log::Endpoint;
 use serde::Serialize;
 use serde_json::{Map, Value};
 use std::{
     io::{self, Write},
-    sync::{LazyLock, Mutex},
+    sync::Mutex,
 };
 use time::OffsetDateTime;
 use tracing::{
@@ -20,9 +20,6 @@ use tracing_subscriber::{
     util::SubscriberInitExt,
 };
 
-static DDTAGS: LazyLock<String> =
-    LazyLock::new(|| format!("app:{},env:{}", DATADOG_APP, DATADOG_ENV));
-
 // Must match the logging endpoint names in Terraform.
 const APPLICATION_LOG_ENDPOINT: &str = "application_logs";
 pub(crate) const ACCESS_LOG_ENDPOINT: &str = "access_logs";
@@ -34,7 +31,7 @@ pub(crate) const ACCESS_LOG_ENDPOINT: &str = "access_logs";
 // and facets. For example, nginx, postgresql, and so on.
 const LOG_SOURCE_FORMAT: &str = "docs-rs-fastly-wasm";
 
-pub(crate) fn setup() {
+pub(crate) fn setup(env: &str) {
     let application_logs = Endpoint::from_name(APPLICATION_LOG_ENDPOINT);
 
     tracing_subscriber::registry()
@@ -47,7 +44,7 @@ pub(crate) fn setup() {
                 .with_filter(LevelFilter::INFO),
         )
         // emit NDJSON in datadog format to logging endpoint
-        .with(DatadogLayer::new(application_logs).with_filter(LevelFilter::INFO))
+        .with(DatadogLayer::new(application_logs, env).with_filter(LevelFilter::INFO))
         .init();
 }
 
@@ -58,12 +55,14 @@ pub(crate) fn setup() {
 /// * includes event fields & span fields
 struct DatadogLayer<W> {
     writer: Mutex<W>,
+    ddtags: String,
 }
 
 impl<W> DatadogLayer<W> {
-    fn new(writer: W) -> Self {
+    fn new(writer: W, env: &str) -> Self {
         Self {
             writer: Mutex::new(writer),
+            ddtags: format!("app:{DATADOG_APP},env:{env}"),
         }
     }
 }
@@ -134,7 +133,7 @@ where
 
         let row = TraceLog {
             ddsource: LOG_SOURCE_FORMAT,
-            ddtags: &DDTAGS,
+            ddtags: &self.ddtags,
             hostname: fastly::compute_runtime::hostname(),
             timestamp: OffsetDateTime::now_utc(),
             message: message.as_deref().unwrap_or_default(),
@@ -178,7 +177,7 @@ fn level_name(level: tracing::Level) -> &'static str {
 #[derive(Serialize)]
 struct TraceLog<'a> {
     ddsource: &'static str,
-    ddtags: &'static str,
+    ddtags: &'a str,
     hostname: &'static str,
     #[serde(with = "time::serde::rfc3339")]
     timestamp: OffsetDateTime,
@@ -233,7 +232,8 @@ mod tests {
             let output = Arc::clone(&output);
             move || TestWriter(Arc::clone(&output))
         };
-        let subscriber = tracing_subscriber::registry().with(DatadogLayer::new(make_writer()));
+        let subscriber =
+            tracing_subscriber::registry().with(DatadogLayer::new(make_writer(), "test"));
 
         tracing::subscriber::with_default(subscriber, log);
         output.lock().unwrap().clone()
@@ -290,6 +290,7 @@ mod tests {
         assert_eq!(output.writes, 1);
         let log = json_lines(&output).pop().unwrap();
         assert_eq!(log["message"], "handled request");
+        assert_eq!(log["ddtags"], "app:docs.rs,env:test");
         assert_eq!(log["fields"]["request_id"], "request-123");
         assert_eq!(log["fields"]["status_code"], 200);
         assert_eq!(log["fields"]["cache_hit"], true);

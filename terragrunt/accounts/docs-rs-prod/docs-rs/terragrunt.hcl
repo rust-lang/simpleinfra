@@ -24,6 +24,7 @@ inputs = {
   cluster_config            = dependency.cluster.outputs.config
   private_subnet_ids        = dependency.vpc.outputs.private_subnets
   github_environment        = "production"
+  datadog_environment       = "prod" # "production" is used by the legacy Fastly service
   sentry_environment        = "prod" # "production" is used by the legacy infra
   sentry_traces_sample_rate = 0.001
   domain                    = "docs-rs-prod.rust-lang.net"
