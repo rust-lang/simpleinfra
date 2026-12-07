@@ -9,7 +9,10 @@ resource "aws_iam_policy" "update_service" {
     {
       "Sid": "AllowUpdate",
       "Effect": "Allow",
-      "Action": "ecs:UpdateService",
+      "Action": [
+        "ecs:UpdateService",
+        "ecs:DescribeServices"
+      ],
       "Resource": "${module.ecs_service.arn}"
     }
   ]
