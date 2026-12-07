@@ -14,6 +14,9 @@ locals {
           open_files_limit = 2000
           # A sandbox's panic file can be written long after its filename timestamp.
           file_wildcard_selection_mode = "by_modification_time"
+          # Hours; matches the gvisor log cleanup. The default 23h kept entries for
+          # deleted runsc files and the oversized registry stalled log shipping.
+          auditor_ttl = 3
         }
         otlp_config = {
           receiver = { protocols = { grpc = { endpoint = "127.0.0.1:4317" } } }
