@@ -36,15 +36,20 @@ resource "aws_iam_role" "gha" {
       Version = "2012-10-17"
       Statement = [
         {
-          Sid    = "GetAuthorizationToken"
+          Sid      = "GetAuthorizationToken"
+          Effect   = "Allow"
+          Action   = "ecr:GetAuthorizationToken"
+          Resource = "*"
+        },
+        {
+          Sid    = "DeployBorsService"
           Effect = "Allow"
           Action = [
-            "ecr:GetAuthorizationToken",
             "ecs:UpdateService",
             # Used to wait until the service is stable
             "ecs:DescribeServices"
           ]
-          Resource = "*"
+          Resource = aws_ecs_service.bors.id
         }
       ]
     })
