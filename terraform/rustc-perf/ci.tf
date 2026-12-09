@@ -41,36 +41,3 @@ resource "aws_iam_role_policy_attachment" "ci_role" {
   role       = module.ci_role.role.name
   policy_arn = each.value
 }
-
-// Deprecated in favor of the OIDC role above. Remove this user, its policy
-// attachments, access key and SSM parameter once rustc-perf's deploy workflow
-// uses OIDC.
-resource "aws_iam_user" "ci" {
-  name = "ci--rust-lang--rustc-perf"
-}
-
-resource "aws_iam_user_policy_attachment" "ci_ecs" {
-  user       = aws_iam_user.ci.name
-  policy_arn = aws_iam_policy.update_service.arn
-}
-
-resource "aws_iam_user_policy_attachment" "ci_ecr_push" {
-  user       = aws_iam_user.ci.name
-  policy_arn = module.ecr.policy_push_arn
-}
-
-resource "aws_iam_user_policy_attachment" "ci_ecr_pull" {
-  user       = aws_iam_user.ci.name
-  policy_arn = module.ecr.policy_pull_arn
-}
-
-resource "aws_iam_access_key" "ci" {
-  user = aws_iam_user.ci.name
-}
-
-resource "aws_ssm_parameter" "ci_access_key" {
-  name  = "/iam-users/${aws_iam_access_key.ci.user}/access-keys/${aws_iam_access_key.ci.id}"
-  value = aws_iam_access_key.ci.secret
-
-  type = "SecureString"
-}
