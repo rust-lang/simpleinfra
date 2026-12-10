@@ -5,6 +5,7 @@
   ignore_errors: yes
   changed_when: false
   failed_when: false
+  check_mode: false
   register: lego_capture
 
 - block:
