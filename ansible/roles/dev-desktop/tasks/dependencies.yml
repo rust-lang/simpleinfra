@@ -39,6 +39,7 @@
       - python3-cryptography
       - python3-jwt
       - python3-pip
+      - qemu-user
       - quota
       - ripgrep
       - bat
