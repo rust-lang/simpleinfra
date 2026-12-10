@@ -15,11 +15,11 @@
   deb822_repository:
     name: docker
     types: deb
-    uris: 'https://download.docker.com/linux/{{ ansible_distribution|lower }}'
-    suites: '{{ ansible_distribution_release }}'
+    uris: 'https://download.docker.com/linux/{{ ansible_facts.distribution|lower }}'
+    suites: '{{ ansible_facts.distribution_release }}'
     components: stable
     architectures: amd64
-    signed_by: "https://download.docker.com/linux/{{ ansible_distribution|lower }}/gpg"
+    signed_by: "https://download.docker.com/linux/{{ ansible_facts.distribution|lower }}/gpg"
 
 - name: Install Docker
   apt:
@@ -137,14 +137,14 @@
   apt:
     name: awscli
     state: present
-  when: ansible_distribution_version is version('24', '<')
+  when: ansible_facts.distribution_version is version('24', '<')
 
 - name: Install aws (Ubuntu >= 24)
   community.general.snap:
     name: aws-cli
     classic: true
     state: present
-  when: ansible_distribution_version is version('24', '>=')
+  when: ansible_facts.distribution_version is version('24', '>=')
 
 - name: Allow update script to restart playground
   template:

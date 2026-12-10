@@ -76,7 +76,7 @@
       [
         {% set comma = joiner(",") %}
         {% for group, expected_members in expected.items() %}
-          {% for member in getent_group[group][2].split(",") %}
+          {% for member in ansible_facts.getent_group[group][2].split(",") %}
             {% if member not in expected_members %}
               {{ comma() }}
               {"group":"{{ group }}","member":"{{ member }}"}

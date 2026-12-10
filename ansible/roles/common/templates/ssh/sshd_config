@@ -37,6 +37,6 @@ Subsystem sftp /usr/lib/openssh/sftp-server
 AllowGroups allow-ssh {{ allow_ssh_extra_groups }}
 
 {# The `Include` directive is not supported on older Ubuntu versions #}
-{% if ansible_distribution_release not in ["xenial", "bionic"] %}
+{% if ansible_facts.distribution_release not in ["xenial", "bionic"] %}
 Include /etc/ssh/sshd_config.d/*
 {% endif %}
