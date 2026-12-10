@@ -48,7 +48,7 @@
       apt:
         name: linux-cloud-tools-generic
         state: present
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     # Install rustup/rustc/cargo
     - name: check if cargo is installed
@@ -96,7 +96,7 @@
         # Ubuntu 26+ doesn't read /etc/sysctl.conf anymore
         sysctl_file: /etc/sysctl.d/99-perf.conf
         reload: yes
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     - name: Disable ASLR to reduce noise
       sysctl:
@@ -134,7 +134,7 @@
           [Install]
           WantedBy=multi-user.target
       become: yes
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     - name: Enable low-noise service
       systemd:
@@ -142,7 +142,7 @@
         enabled: yes
         daemon_reload: yes
       become: yes
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     - name: Disable swap for current session
       command: swapoff -a

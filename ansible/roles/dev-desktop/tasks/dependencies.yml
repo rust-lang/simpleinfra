@@ -137,7 +137,7 @@
     name:
       - gcc-multilib # for 32 bit cross compiles of libstd and tests
     state: present
-  when: ansible_architecture == "x86_64"
+  when: ansible_facts.architecture == "x86_64"
 
 
 # Starting with some version ubuntu-linux kernel 7.x.y, the packaging scheme
