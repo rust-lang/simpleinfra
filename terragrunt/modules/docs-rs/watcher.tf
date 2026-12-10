@@ -12,8 +12,8 @@ module "watcher" {
   datadog = merge(local.datadog, { apm = { sampling_percentage = 10, rare_sampler = true } })
 
   environment_variables = merge(local.common_environment, {
-    DOCSRS_MIN_POOL_IDLE                  = 1
-    DOCSRS_MAX_POOL_SIZE                  = 10
+    DOCSRS_MIN_POOL_IDLE                  = var.db_pool.watcher.min_idle
+    DOCSRS_MAX_POOL_SIZE                  = var.db_pool.watcher.max_size
     DOCSRS_DELAY_BETWEEN_REGISTRY_FETCHES = "30s"
     DOCSRS_ONLY_EXISTING_CRATES           = true
   })
