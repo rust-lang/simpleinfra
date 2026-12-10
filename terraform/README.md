@@ -44,8 +44,8 @@ able to apply changes.
 For S3-backed modules, the state is stored in the `rust-terraform` S3 bucket
 in the `us-west-1` region, using a separate state key under `simpleinfra/`
 for each module. S3 lockfiles (`<key>.tflock`) prevent concurrent changes to
-that state. The GCS-backed modules use their configured GCS buckets and native
-state locking.
+that state. The GCS-backed `google-workspace` module uses its configured GCS
+bucket and native state locking.
 
 ## Resources
 

@@ -1,0 +1,5 @@
+{
+    "gcp": {
+        "state_bucket": "assets-backup-prod-tf-state"
+    }
+}

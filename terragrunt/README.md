@@ -50,11 +50,16 @@ instances of the [`dev-desktops-azure`](./modules/dev-desktops-azure) module.
 While these modules are deployed to Azure, their state is stored inside the
 parent AWS account.
 
-Each account directory has an `account.json` file that configures the AWS
+Each AWS account directory has an `account.json` file that configures the AWS
 providers of its states. `default_region` is the region of the default `aws`
 provider, and the optional `extra_regions` lists the other regions that need a
 provider. Each extra region gets a provider aliased after its name, e.g.
 `aws.us-east-1`.
+
+An account directory can also correspond to a Google Cloud project, such as
+[`assets-backup-prod`](./accounts/assets-backup-prod). Its units include
+[`root-gcp.hcl`](./root-gcp.hcl) instead of `root.hcl` and need no AWS account
+or credentials.
 
 ### `modules`
 
@@ -117,10 +122,11 @@ instance of the service will create its own certificate.
 
 ## Running Terragrunt
 
-When running [Terragrunt], it fetches and stores the state of the infrastructure
-in AWS. This requires that an AWS profile is configured for each account. After
-that has been done, running [Terragrunt] is as simple as replacing `terraform`
-with `terragrunt` in the command.
+When running [Terragrunt] in an AWS account, it fetches and stores the state of
+the infrastructure in AWS. This requires that an AWS profile is configured for
+each AWS account. After that has been done, running
+[Terragrunt] is as simple as replacing `terraform` with `terragrunt` in the
+command.
 
 ### Configure AWS Profiles
 
@@ -137,9 +143,9 @@ sso_region = us-east-1
 region = us-east-1
 ```
 
-Each account in `./accounts` has a `account.json` file that contains the name of
-the respective profile. In the above example, `./account/root/account.json` sets
-the profile name to `rust-root`.
+Each AWS account in `./accounts` has a `account.json` file that contains the
+name of the respective profile. In the above example,
+`./account/root/account.json` sets the profile name to `rust-root`.
 
 The `sso_account_id` can be found in the [web interface](https://rust-lang.awsapps.com/start/#/?tab=accounts)
 of AWS SSO. Open the `sso_start_url` in a browser, log in, and you'll see a list
@@ -154,6 +160,9 @@ account:
 ```shell
 aws sso login --profile rust-root
 ```
+
+For the units of a Google Cloud account, run
+`gcloud auth application-default login` instead.
 
 You can then `cd` into the corresponding service within the `accounts` directory
 and run `terragrunt plan` to see the plan terraform will apply and
