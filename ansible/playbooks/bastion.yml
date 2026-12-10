@@ -4,6 +4,23 @@
   become: yes
   become_user: root
 
+  vars:
+    # Ship auth logs (SSH logins, sudo, ...) to Datadog. Enabled per group
+    # through `vars_datadog_auth_logs`, while hosts migrate off Papertrail.
+    ship_auth_logs_to_datadog: "{{ vars_datadog_auth_logs | default(false) | bool }}"
+    auth_logs_datadog_checks:
+      auth:
+        logs:
+          - type: file
+            path: /var/log/auth.log
+            service: bastion
+            source: syslog
+            log_processing_rules:
+              # Same noise filtered out by the Papertrail rsyslog configuration.
+              - type: exclude_at_match
+                name: exclude_pam_session_noise
+                pattern: 'pam_unix\((cron|sudo):session\)'
+
   pre_tasks:
     - name: Ensure bastion unprivileged users are configured
       ansible.builtin.assert:
@@ -25,6 +42,8 @@
       vars:
         datadog_api_key: "{{ vars_datadog_api_key }}"
         datadog_site: "datadoghq.com"
+        # /var/log/auth.log is owned by root:adm with mode 0640 on Ubuntu.
+        datadog_additional_groups: "{{ ['adm'] if ship_auth_logs_to_datadog else [] }}"
 
         datadog_config:
           tags:
@@ -32,5 +51,8 @@
             - "service:bastion"
           process_config:
             enabled: "true"
+          logs_enabled: "{{ ship_auth_logs_to_datadog }}"
+
+        datadog_checks: "{{ auth_logs_datadog_checks if ship_auth_logs_to_datadog else {} }}"
 
     - role: bastion

@@ -8,3 +8,7 @@ vars_bastion_unprivileged_users:
   - shep  # play.rust-lang.org
   - rylev # RDS access to rustc-perf
   - kobzol # RDS access to bors
+
+# Auth logs are shipped to Datadog instead of Papertrail.
+vars_datadog_auth_logs: true
+vars_papertrail_url: null
