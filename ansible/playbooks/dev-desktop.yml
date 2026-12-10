@@ -18,6 +18,10 @@
         datadog_site: "datadoghq.com"
 
         datadog_config:
+          # Pin the hostname so it stays stable across agent restarts, because
+          # monitors group by host. On GCE the agent otherwise reports the GCE
+          # internal name, or the OS hostname if the metadata lookup fails.
+          hostname: "{{ inventory_hostname }}"
           tags:
             - "env:{{ vars_environment }}"
             - "service:dev-desktops"
