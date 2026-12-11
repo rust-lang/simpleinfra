@@ -1,10 +1,10 @@
-module "backup" {
-  source     = "../shared/modules/assets-backup"
-  project_id = "rust-asset-backup-production"
-  region     = "europe-west1"
-  providers = {
-    google = google
-  }
+include "root" {
+  path = find_in_parent_folders("root-gcp.hcl")
+}
+
+inputs = {
+  project_id  = "rust-asset-backup-production"
+  region      = "europe-west1"
   environment = "prod"
 
   # Source buckets to backup - production AWS S3 buckets

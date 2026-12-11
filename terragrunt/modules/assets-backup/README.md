@@ -7,7 +7,7 @@ See <https://github.com/rust-lang/infra-team/tree/master/service-catalog/rust-as
 To backup a new bucket, you need to:
 
 1. Create via terraform IAM user for the AWS bucket using the
-   [storage_transfer_iam](../../../../terragrunt/modules/storage_transfer_iam/) module.
+   [storage_transfer_iam](../storage_transfer_iam/) module.
 2. Read the access key id and secret from the AWS SSM Parameter Store.
 3. Store these credentials in GCP Secret Manager. For example:
 
@@ -21,5 +21,6 @@ To backup a new bucket, you need to:
 
 1. Install the [gcloud CLI](https://cloud.google.com/sdk/docs/install).
 2. Login to GCP: `gcloud auth application-default login`.
-3. Run `cd terraform/assets-backup-prod` or `cd terraform/assets-backup-staging`.
-4. Run `terraform apply`.
+3. Run `cd terragrunt/accounts/assets-backup-prod/assets-backup` or
+   `cd terragrunt/accounts/assets-backup-staging/assets-backup`.
+4. Run `terragrunt apply`.

@@ -1,10 +1,10 @@
-module "backup" {
-  source     = "../shared/modules/assets-backup"
-  project_id = "concrete-racer-468119-m7"
-  region     = "europe-west1"
-  providers = {
-    google = google
-  }
+include "root" {
+  path = find_in_parent_folders("root-gcp.hcl")
+}
+
+inputs = {
+  project_id  = "concrete-racer-468119-m7"
+  region      = "europe-west1"
   environment = "dev"
 
   # Source buckets to backup - staging AWS S3 buckets
