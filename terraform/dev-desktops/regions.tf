@@ -8,7 +8,7 @@ module "aws_eu_central_1" {
     "dev-desktop-staging" = {
       instance_type = "t3a.small"
       instance_arch = "amd64"
-      storage       = 250
+      storage       = 500
     }
     "dev-desktop-eu-1" = {
       instance_type = "c9g.8xlarge"
@@ -28,7 +28,7 @@ module "aws_us_east_1" {
     "dev-desktop-us-1" = {
       instance_type = "c9g.12xlarge"
       instance_arch = "arm64"
-      storage       = 3000
+      storage       = 6000
     }
   }
 }
