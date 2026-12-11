@@ -5,8 +5,17 @@
     src: team_login/
     dest: "{{ vars_team_login_path }}"
 
+# `team_login` is a member of the repository's Cargo workspace, so its
+# dependencies are pinned in the root lockfile. Copy it under a name cargo
+# ignores: the build below copies it to `Cargo.lock`, which cargo then prunes
+# to the packages `team_login` uses. This keeps the copy idempotent.
+- name: Pin the dependencies of the team login cron job
+  copy:
+    src: "{{ role_path }}/../../../Cargo.lock"
+    dest: "{{ vars_team_login_path }}/Cargo.lock.workspace"
+
 - name: Build team login cron job
-  shell: "cd {{ vars_team_login_path }} && PATH=$PATH:$HOME/.cargo/bin cargo build"
+  shell: "cd {{ vars_team_login_path }} && cp Cargo.lock.workspace Cargo.lock && PATH=$PATH:$HOME/.cargo/bin cargo build"
 
 - name: Install the team login binary
   shell: "cp {{ vars_team_login_path }}/target/debug/team_login /etc/cron.team_login"

@@ -1,6 +1,7 @@
 const TEAM_URL: &str = "https://team-api.infra.rust-lang.org/v1/permissions/dev_desktop.json";
 
 use miniserde::Deserialize;
+use reqwest::blocking::Client;
 use std::collections::HashSet;
 use std::process::Command;
 use std::process::Output;
@@ -14,25 +15,21 @@ fn cmd(cmd: &str, args: &[&str]) -> std::io::Result<Output> {
     Command::new(cmd).args(args).output()
 }
 
+/// Downloads `url` and returns the response body. The HTTP status code is not checked.
+fn download(client: &Client, url: &str) -> reqwest::Result<Vec<u8>> {
+    Ok(client.get(url).send()?.bytes()?.into())
+}
+
 const KEY_DIR: &str = "/etc/ssh/authorized_keys/";
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
-    let mut handle = curl::easy::Easy::new();
-    handle
-        .useragent("rust-lang/simpleinfra (infra@rust-lang.org)")
+    let client = Client::builder()
+        .user_agent("rust-lang/simpleinfra (infra@rust-lang.org)")
+        // Don't follow redirects: only use the response of the requested URL.
+        .redirect(reqwest::redirect::Policy::none())
+        .build()
         .unwrap();
-    handle.url(TEAM_URL).unwrap();
-    let mut data = Vec::new();
-    {
-        let mut transfer = handle.transfer();
-        transfer
-            .write_function(|new_data| {
-                data.extend_from_slice(new_data);
-                Ok(new_data.len())
-            })
-            .unwrap();
-        transfer.perform().unwrap();
-    }
+    let data = download(&client, TEAM_URL).unwrap();
 
     let data = String::from_utf8(data).unwrap();
     let all: All = miniserde::json::from_str(&data).unwrap();
@@ -45,18 +42,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         users.insert(username.clone());
         // Get the keys the user added to their github account.
         // Do this every time the cronjob runs so that they get their new keys if necessary.
-        let mut keys = Vec::new();
-        handle.url(&url).unwrap();
-        {
-            let mut transfer = handle.transfer();
-            transfer
-                .write_function(|new_data| {
-                    keys.extend_from_slice(new_data);
-                    Ok(new_data.len())
-                })
-                .unwrap();
-            transfer.perform().expect("failed to download user's keys");
-        }
+        let keys = download(&client, &url).expect("failed to download user's keys");
         let keys = String::from_utf8(keys).unwrap();
         std::fs::write(format!("{KEY_DIR}{username}"), keys).expect("Failed to create key file");
 

@@ -7,4 +7,6 @@ publish = false
 
 [dependencies]
 miniserde = "0.1"
-curl = "0.4"
+reqwest = { version = "0.13", features = ["blocking", "rustls"] }
+# Only a version floor: rustls >= 0.23.48 prefers X25519MLKEM768 with aws-lc-rs.
+rustls = { version = "0.23.48", default-features = false }
