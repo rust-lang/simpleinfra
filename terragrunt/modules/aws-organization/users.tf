@@ -12,6 +12,7 @@ locals {
     rustup : aws_identitystore_group.rustup
     triagebot : aws_identitystore_group.triagebot
     foundation : aws_identitystore_group.foundation
+    rustc-perf-admins : aws_identitystore_group.rustc-perf-admins
   }
 
   # Expand var.users into collection of group memberships associations

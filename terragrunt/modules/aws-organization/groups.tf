@@ -91,6 +91,13 @@ resource "aws_identitystore_group" "content" {
   description  = "The content team"
 }
 
+resource "aws_identitystore_group" "rustc-perf-admins" {
+  identity_store_id = local.identity_store_id
+
+  display_name = "rustc-perf-admins"
+  description  = "People who need to access rustc-perf and deploy it"
+}
+
 # The different permission sets a group may have assigned to it
 
 resource "aws_ssoadmin_permission_set" "administrator_access" {
@@ -357,6 +364,51 @@ resource "aws_ssoadmin_permission_set_inline_policy" "rustup_read" {
   })
 }
 
+resource "aws_ssoadmin_permission_set" "rustc_perf_admin" {
+  instance_arn = local.instance_arn
+  name         = "RustcPerfAdmin"
+}
+
+data "aws_iam_policy_document" "rustc_perf_admin" {
+  statement {
+    effect    = "Allow"
+    actions   = ["ssm:GetParameter"]
+    resources = ["arn:aws:ssm:us-west-1:890664054962:parameter/prod/rds/shared/connection-urls/rustc_perf"]
+  }
+  statement {
+    effect = "Allow"
+    actions = [
+      "logs:GetLogEvents",
+      "logs:FilterLogEvents",
+      "logs:StartQuery",
+      "logs:StopQuery",
+      "logs:DescribeLogGroups",
+      "logs:DescribeLogStreams",
+    ]
+    resources = [
+      "arn:aws:logs:us-west-1:890664054962:log-group:*",
+      "arn:aws:logs:us-west-1:890664054962:log-group:/ecs/rustc-perf:*",
+      "arn:aws:logs:us-west-1:890664054962:log-group:/ecs/rustc-perf:*:log-stream:*",
+    ]
+  }
+  // Parameters read by Ansible during deployment.
+  // These might be broader than we actually want here, but that's what the old setup in team-members-access granted.
+  statement {
+    effect  = "Allow"
+    actions = ["ssm:GetParameters", "ssm:GetParametersByPath"]
+    resources = [
+      "arn:aws:ssm:us-west-1:890664054962:parameter/prod/ansible/all/*",
+      "arn:aws:ssm:us-west-1:890664054962:parameter/prod/ansible/rustc-perf/*",
+      "arn:aws:ssm:us-west-1:890664054962:parameter/staging/ansible/all/*",
+    ]
+  }
+}
+
+resource "aws_ssoadmin_permission_set_inline_policy" "rustc_perf_admin" {
+  inline_policy      = data.aws_iam_policy_document.rustc_perf_admin.json
+  instance_arn       = local.instance_arn
+  permission_set_arn = aws_ssoadmin_permission_set.rustc_perf_admin.arn
+}
 
 # The assignment of groups to accounts with their respective permission sets
 
@@ -392,6 +444,8 @@ locals {
         permissions : [aws_ssoadmin_permission_set.foundation_domains] },
         { group : aws_identitystore_group.rustup,
         permissions : [aws_ssoadmin_permission_set.rustup_read] },
+        { group : aws_identitystore_group.rustc-perf-admins,
+        permissions : [aws_ssoadmin_permission_set.read_only_access, aws_ssoadmin_permission_set.rustc_perf_admin] },
       ]
     },
     # crates-io Staging
