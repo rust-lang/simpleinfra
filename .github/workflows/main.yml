@@ -171,18 +171,9 @@ jobs:
         run: |
           config="$PWD/.cargo/deny.toml"
 
-          # Ansible builds `team_login` standalone with its own lockfile, but in
-          # this repository it is a root workspace member, which makes cargo use
-          # the root lockfile. A copy outside the repository uses its own lockfile.
-          team_login="ansible/roles/dev-desktop/files/team_login"
-          cp -r "$team_login" "$RUNNER_TEMP/team_login"
-
           status=0
           for lockfile in $(git ls-files '*Cargo.lock'); do
             dir="$(dirname "$lockfile")"
-            if [ "$dir" = "$team_login" ]; then
-              dir="$RUNNER_TEMP/team_login"
-            fi
             echo "Checking $lockfile"
             cargo deny --manifest-path "$dir/Cargo.toml" --config "$config" check || status=1
           done
