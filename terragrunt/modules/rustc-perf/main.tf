@@ -1,7 +1,7 @@
 // The ECR repository is used by CI to store the container image, which will
 // then be fetched by the ECS service.
 module "ecr" {
-  source = "../shared/modules/ecr-repo"
+  source = "../ecr-repo"
   name   = "rust-rustc-perf"
 }
 
@@ -34,24 +34,33 @@ resource "aws_iam_policy" "read_database_url" {
 }
 
 resource "aws_iam_role_policy_attachment" "read_database_url" {
-  role       = module.ecs_task.execution_role_name
+  role       = aws_iam_role.task_execution.name
   policy_arn = aws_iam_policy.read_database_url.arn
 }
 
+// The service runs on the ECS cluster defined in `terraform/shared`.
+locals {
+  cluster_config = data.terraform_remote_state.shared.outputs.ecs_cluster_config
+}
 
-module "ecs_task" {
-  source = "../shared/modules/ecs-task"
+// A CloudWatch log group called "/ecs/rustc-perf" is created along with the
+// task, and the task has the required permissions to push logs to it, as well
+// as creating log streams inside it.
+resource "aws_cloudwatch_log_group" "task" {
+  name              = "/ecs/rustc-perf"
+  retention_in_days = 7
+}
 
-  name   = "rustc-perf"
-  cpu    = 1024
-  memory = 2048
+resource "aws_ecs_task_definition" "task" {
+  family       = "rustc-perf"
+  cpu          = 1024
+  memory       = 2048
+  network_mode = "awsvpc"
 
-  log_retention_days = 7
-  ecr_repositories_arns = [
-    module.ecr.arn,
-  ]
+  execution_role_arn       = aws_iam_role.task_execution.arn
+  requires_compatibilities = ["FARGATE"]
 
-  containers = <<EOF
+  container_definitions = <<EOF
 [
   {
     "name": "app",
@@ -104,17 +113,28 @@ module "ecs_task" {
 EOF
 }
 
-module "ecs_service" {
-  source           = "../shared/modules/ecs-service"
-  cluster_config   = data.terraform_remote_state.shared.outputs.ecs_cluster_config
+resource "aws_ecs_service" "service" {
+  name             = "rustc-perf"
+  cluster          = local.cluster_config.cluster_id
+  task_definition  = aws_ecs_task_definition.task.arn
+  desired_count    = 1
+  launch_type      = "FARGATE"
   platform_version = "1.4.0"
 
-  name        = "rustc-perf"
-  task_arn    = module.ecs_task.arn
-  tasks_count = 1
+  deployment_minimum_healthy_percent = 100
+  deployment_maximum_percent         = 200
 
-  http_container = "app"
-  http_port      = 80
+  enable_ecs_managed_tags = true
 
-  domains = ["perf.rust-lang.org"]
+  load_balancer {
+    target_group_arn = aws_lb_target_group.service.arn
+    container_name   = "app"
+    container_port   = 80
+  }
+
+  network_configuration {
+    subnets          = local.cluster_config.subnet_ids
+    security_groups  = [local.cluster_config.service_security_group_id]
+    assign_public_ip = false
+  }
 }
