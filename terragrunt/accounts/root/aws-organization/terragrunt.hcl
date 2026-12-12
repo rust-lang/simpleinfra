@@ -44,7 +44,7 @@ inputs = {
       given_name  = "Jakub"
       family_name = "Beránek"
       email       = "berykubik@gmail.com"
-      groups      = ["infra", "triagebot", "ci-staging-admin", "rustup"]
+      groups      = ["infra", "triagebot", "ci-staging-admin", "rustup", "rustc-perf-admins"]
     }
     "tobias" = {
       given_name  = "Tobias"
