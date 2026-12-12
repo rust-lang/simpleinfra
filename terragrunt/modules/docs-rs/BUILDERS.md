@@ -133,7 +133,7 @@ arguments, or to the builder container. Rotate the key by replacing hosts or
 rerunning bootstrap; restarting only the Agent does not fetch a new key.
 
 The configuration uses `datadoghq.com`, `service:docs-rs-builder`, and the same
-environment as the Fargate tasks (`staging` or `production`). Global tags also
+environment as the Fargate tasks (`staging` or `prod`). Global tags also
 apply `service:docs-rs-builder` to host metrics. The Agent collects:
 
 - Default host metrics, including CPU, memory, disk space, disk I/O, and file handles.
@@ -164,11 +164,11 @@ No nginx, local PostgreSQL integration, or separate OTLP Collector is installed.
 
 In Datadog Logs Explorer, use `service:docs-rs-builder env:staging` for controller
 and launcher logs, or `service:docs-rs-builder-bootstrap env:staging` for bootstrap
-logs. Use `env:production` for the production builders. Hosts are identified by
+logs. Use `env:prod` for the production builders. Hosts are identified by
 their EC2 instance IDs; group metrics by `host` to compare builders.
 
 For sandbox diagnostics, search `service:docs-rs-builder source:gvisor env:staging` (or
-`env:production`). Add `log_kind:panic` for panic reports or
+`env:prod`). Add `log_kind:panic` for panic reports or
 `filename:*CONTAINER_ID*` to correlate a panic with runtime logs. Panic records
 do not directly identify the crate; mount paths in matching Gofer logs can
 provide its name and version.

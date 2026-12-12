@@ -24,6 +24,7 @@ inputs = {
   cluster_config            = dependency.cluster.outputs.config
   private_subnet_ids        = dependency.vpc.outputs.private_subnets
   github_environment        = "staging"
+  datadog_environment       = "staging"
   sentry_environment        = "staging"
   sentry_traces_sample_rate = 0.001
   domain                    = "docs-rs-staging.rust-lang.net"
