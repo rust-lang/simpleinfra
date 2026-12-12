@@ -2,7 +2,9 @@
 Description=docs.rs build server
 Wants=network-online.target
 Requires=docker.service
-After=network-online.target docker.service
+# Shutdown runs in reverse order: the builder drains while Docker, the network,
+# and the Datadog Agent (logs, OTLP metrics) are still running.
+After=network-online.target docker.service datadog-agent.service
 PartOf=docker.service
 StartLimitIntervalSec=0
 
