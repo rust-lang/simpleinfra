@@ -79,6 +79,10 @@ module "ecs_task" {
       {
         "name": "PORT",
         "value": "80"
+      },
+      {
+        "name": "RUSTC_PERF_REPOSITORY",
+        "value": "rust-lang/rust"
       }
     ],
     "secrets": [
