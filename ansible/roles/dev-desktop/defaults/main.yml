@@ -11,6 +11,9 @@ vars_user_quota_gb: 200
 # Prototype user whose file system quota will be copied to new user accounts
 vars_user_quota_prototype_user: "quota-prototype"
 
+# Whether get-all-crates task runs on schedule
+vars_get_all_crates_timer_enabled: true
+
 vars_user_config:
   - username: gh-Alexendoo
     shell: /usr/bin/zsh

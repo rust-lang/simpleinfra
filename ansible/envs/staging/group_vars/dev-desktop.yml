@@ -8,3 +8,4 @@ vars_extra_sudo_users:
 
 vars_github_app_id: 196783
 vars_github_app_private_key: "{{ ssm_dev_desktop['github-app-private-key'] }}"
+vars_get_all_crates_timer_enabled: false
