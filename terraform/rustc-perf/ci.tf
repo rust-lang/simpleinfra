@@ -26,9 +26,10 @@ EOF
 module "ci_role" {
   source = "../shared/modules/gha-oidc-role"
 
-  org         = "rust-lang"
-  repo        = "rustc-perf"
-  environment = "production"
+  oidc_provider_arn = data.terraform_remote_state.shared.outputs.gha_oidc_arn
+  org               = "rust-lang"
+  repo              = "rustc-perf"
+  environment       = "production"
 }
 
 resource "aws_iam_role_policy_attachment" "ci_role" {

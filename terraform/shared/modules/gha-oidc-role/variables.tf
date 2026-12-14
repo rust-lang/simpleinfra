@@ -1,3 +1,8 @@
+variable "oidc_provider_arn" {
+  type        = string
+  description = "ARN of the GitHub Actions OIDC provider"
+}
+
 variable "org" {
   type        = string
   description = "The GitHub organization where the repository lives"

@@ -3,6 +3,11 @@ variable "domain_name" {
   description = "Domain name hosting the triagebot application"
 }
 
+variable "oidc_provider_arn" {
+  type        = string
+  description = "ARN of the GitHub Actions OIDC provider"
+}
+
 variable "cluster_config" {
   type = object({
     cluster_id                = string,
