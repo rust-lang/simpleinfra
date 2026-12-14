@@ -14,7 +14,7 @@ people.raise_for_status()
 people_map = people.json()["people"]
 
 username = getpass.getuser()
-username = username.lstrip("gh-")
+username = username.removeprefix("gh-")
 
 print(f"found github name: {username}")
 
