@@ -208,6 +208,12 @@
           Group=collector
           Restart=always
           Environment=RUSTC_PERF_PRE_RUN_COMMAND=sudo\x1f/usr/local/bin/perf-collector-cache-drop
+          {% if ansible_architecture == "aarch64" %}
+          # On the Aarch64 machine, some benchmarks run out of open files limit, because the machine
+          # has 192 cores.
+          # The value below is equivalent of `ulimit -n 2048` (open files limit)
+          LimitNOFILE=2048
+          {% endif %}
 
           [Install]
           WantedBy=multi-user.target
