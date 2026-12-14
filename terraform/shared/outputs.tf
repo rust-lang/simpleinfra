@@ -23,6 +23,11 @@ output "ecs_cluster_config" {
   value = module.service_ecs_cluster.config
 }
 
+output "triagebot_ci_role_arn" {
+  value       = module.service_triagebot.ci_role_arn
+  description = "ARN of the IAM role assumed by triagebot's GitHub Actions deploy workflow."
+}
+
 output "inventories_bucket_arn" {
   value = aws_s3_bucket.rust_inventories.arn
 }
