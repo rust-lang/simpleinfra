@@ -35,8 +35,8 @@
 - name: Enable get-all-crates timer
   systemd:
     name: get-all-crates.timer
-    enabled: true
-    state: started
+    enabled: "{{ vars_get_all_crates_timer_enabled | bool }}"
+    state: "{{ (vars_get_all_crates_timer_enabled | bool) | ternary('started', 'stopped') }}"
 
 - name: setup all-crates directory
   file:
