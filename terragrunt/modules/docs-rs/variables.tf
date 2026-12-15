@@ -66,6 +66,21 @@ variable "builder_config" {
   nullable = false
 }
 
+variable "db_pool" {
+  description = "DB connection pool (min idle / max size) per workload, set per environment."
+  type = object({
+    web     = object({ min_idle = number, max_size = number })
+    watcher = object({ min_idle = number, max_size = number })
+    builder = object({ min_idle = number, max_size = number })
+  })
+  nullable = false
+
+  validation {
+    condition     = alltrue([for p in values(var.db_pool) : p.min_idle >= 0 && p.min_idle <= p.max_size])
+    error_message = "Each pool needs 0 <= min_idle <= max_size."
+  }
+}
+
 variable "github_environment" {
   type        = string
   description = "The GitHub deployment environment used for GitHub Actions OIDC."
