@@ -2,6 +2,7 @@
 
 - name: check which version of alertmanager is installed
   command: alertmanager --version
+  check_mode: false
   ignore_errors: yes
   changed_when: false
   failed_when: false
@@ -17,6 +18,7 @@
         mode: 0400
 
     - name: extract alertmanager
+      when: not ansible_check_mode
       unarchive:
         src: /tmp/ansible-install-alertmanager.tar.gz
         dest: /usr/local/bin

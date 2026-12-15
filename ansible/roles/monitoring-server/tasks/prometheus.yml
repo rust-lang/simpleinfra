@@ -5,6 +5,7 @@
   ignore_errors: yes
   changed_when: false
   failed_when: false
+  check_mode: false
   register: prometheus_capture
 
 - block:
@@ -17,6 +18,7 @@
         mode: 0400
 
     - name: extract prometheus
+      when: not ansible_check_mode
       unarchive:
         src: /tmp/ansible-install-prometheus.tar.gz
         dest: /usr/local/bin
