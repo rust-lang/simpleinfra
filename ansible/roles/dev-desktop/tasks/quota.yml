@@ -48,13 +48,31 @@
     regexp: '^QUOTAUSER=""$'
     replace: 'QUOTAUSER="{{ vars_user_quota_prototype_user }}"'
 
-- name: Get a list of dev-desktop users
-  shell: "cut -d: -f1 /etc/passwd | grep gh- || true"
-  register: dev_desktop_users
+# team_login removes SSH keys when access expires, but keeps local accounts.
+- name: Fetch current dev-desktop permissions
+  ansible.builtin.uri:
+    url: https://team-api.infra.rust-lang.org/v1/permissions/dev_desktop.json
+  register: dev_desktop_permission
+  run_once: true
+  check_mode: false
+
+- name: Read local accounts
+  ansible.builtin.getent:
+    database: passwd
+    service: files
 
 - name: Set quota for users
-  command: "setquota -u {{ item }} {{ vars_user_quota_gb}}G {{ vars_user_quota_gb + 2 }}G 0 0 -a"
-  with_items: "{{ dev_desktop_users.stdout_lines + [vars_user_quota_prototype_user] }}"
+  vars:
+    # Match only the GitHub login case-insensitively. Pass the original local name to setquota.
+    github_login_pattern: >-
+      {{ dev_desktop_permission.json.github_users | map('regex_escape') | join('|') }}
+    quota_users: >-
+      {{ ansible_facts.getent_passwd
+         | select('match', '^gh-(?i:' ~ github_login_pattern ~ ')$')
+         | list if github_login_pattern else [] }}
+  ansible.builtin.command: "setquota -u {{ item }} {{ vars_user_quota_gb }}G {{ vars_user_quota_gb + 2 }}G 0 0 -a"
+  loop: "{{ quota_users + [vars_user_quota_prototype_user] }}"
+
 - name: Configure update script service
   copy:
     src: team_login/
