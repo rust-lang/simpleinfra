@@ -7,6 +7,7 @@
 
 - name: check which version of grafana is installed
   command: grafana-cli --version
+  check_mode: false
   ignore_errors: yes
   changed_when: false
   failed_when: false
