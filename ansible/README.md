@@ -30,11 +30,19 @@ Then you can execute this command:
 For example:
 
 ```
-./apply prod monitoring
+./apply prod bastion --check
+./apply staging dev-desktop
 ```
 
 The playbook is the name of a file inside the `playbooks/` directory without
-the extension.
+the extension. This is valid for all playbooks except `monitoring.yml`: in
+this particular case, we need specific Ansible dependencies compatible with
+Python 3.8 (on the target server), hence there is a specific script:
+
+```
+./apply-monitoring prod --check
+./apply-monitoring prod
+```
 
 ### docs.rs builders
 

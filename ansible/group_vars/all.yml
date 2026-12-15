@@ -1,4 +1,8 @@
 ---
+# Message that will be printed when "{{ ansible_managed }}" is present in a
+# template. There is no other purpose for this.
+ansible_managed: This file is managed by Ansible. Only change it through the rust-lang/simpleinfra repository.
+
 global_sudo_users:
   - simulacrum
   - pietro

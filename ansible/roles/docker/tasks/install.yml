@@ -11,13 +11,13 @@
   apt:
     name: awscli
     state: present
-  when: ansible_distribution_version is version('24', '<')
+  when: ansible_facts.distribution_version is version('24', '<')
 - name: Install aws (Ubuntu >= 24)
   community.general.snap:
     name: aws-cli
     classic: true
     state: present
-  when: ansible_distribution_version is version('24', '>=')
+  when: ansible_facts.distribution_version is version('24', '>=')
 
 - name: unmask docker.service
   systemd:

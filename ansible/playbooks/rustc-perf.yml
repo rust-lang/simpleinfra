@@ -48,7 +48,7 @@
       apt:
         name: linux-cloud-tools-generic
         state: present
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     # Install rustup/rustc/cargo
     - name: check if cargo is installed
@@ -96,7 +96,7 @@
         # Ubuntu 26+ doesn't read /etc/sysctl.conf anymore
         sysctl_file: /etc/sysctl.d/99-perf.conf
         reload: yes
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     - name: Disable ASLR to reduce noise
       sysctl:
@@ -134,7 +134,7 @@
           [Install]
           WantedBy=multi-user.target
       become: yes
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     - name: Enable low-noise service
       systemd:
@@ -142,7 +142,7 @@
         enabled: yes
         daemon_reload: yes
       become: yes
-      when: ansible_architecture == "x86_64"
+      when: ansible_facts.architecture == "x86_64"
 
     - name: Disable swap for current session
       command: swapoff -a
@@ -189,6 +189,7 @@
         # The version isn't important, as the benchmarking script will auto-update itself
         repo: "https://github.com/rust-lang/rustc-perf.git"
         dest: /home/collector/rustc-perf
+        update: false
       become: yes
       become_user: collector
 
@@ -208,7 +209,7 @@
           Group=collector
           Restart=always
           Environment=RUSTC_PERF_PRE_RUN_COMMAND=sudo\x1f/usr/local/bin/perf-collector-cache-drop
-          {% if ansible_architecture == "aarch64" %}
+          {% if ansible_facts.architecture == "aarch64" %}
           # On the Aarch64 machine, some benchmarks run out of open files limit, because the machine
           # has 192 cores.
           # The value below is equivalent of `ulimit -n 2048` (open files limit)

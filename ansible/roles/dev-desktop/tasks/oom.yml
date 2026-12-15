@@ -12,4 +12,4 @@
     name: earlyoom
     enabled: no
     state: stopped
-  when: ansible_hostname == "dev-desktop-staging"
+  when: ansible_facts.hostname == "dev-desktop-staging"

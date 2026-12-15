@@ -1,8 +1,8 @@
 #!/usr/bin/env -S uv run --script --locked --managed-python
 # /// script
-# requires-python = ">=3.12.16,<3.13"
+# requires-python = ">=3.14.10,<3.15"
 # dependencies = [
-#     "ansible==10.1.0",
+#     "ansible==14.7.0",
 #     "boto3==1.43.117",
 #     "certifi==2026.10.19",
 #     "passlib==1.7.4",
@@ -49,7 +49,7 @@ def install_ansible_galaxy_dependencies():
 
     subprocess.run([
         sys.executable, "-m", "ansible.cli.galaxy",
-        "install", "-r", str(requirements),
+        "install", "--force", "-r", str(requirements),
     ], check=True)
 
     shutil.copy(str(requirements), str(installed_requirements))
@@ -111,7 +111,14 @@ def run_playbook(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("env")
-    parser.add_argument("playbook")
+    parser.add_argument(
+        "playbook",
+        choices=sorted(
+            path.stem for path in (BASE_PATH / "playbooks").glob("*.yml")
+            if path.stem != "monitoring"
+        ),
+        help="playbook to run (use ./apply-monitoring for monitoring)",
+    )
     parser.add_argument(
         "-u", "--user", help="user to log into instances as", default=None,
     )

@@ -23,7 +23,7 @@
 
   - name: grant connect privileges to the local-backup user
     postgresql_privs:
-      database: "{{ item }}"
+      login_db: "{{ item }}"
       type: database
       privs: CONNECT
       roles: local-backup
@@ -31,7 +31,7 @@
 
   - name: grant usage privileges to public schemas to the local-backup user
     postgresql_privs:
-      database: "{{ item }}"
+      login_db: "{{ item }}"
       type: schema
       objs: public
       privs: USAGE
@@ -40,7 +40,7 @@
 
   - name: remove table creating privieges from the local-backup user
     postgresql_privs:
-      database: "{{ item }}"
+      login_db: "{{ item }}"
       type: schema
       objs: public
       privs: CREATE
@@ -50,7 +50,7 @@
 
   - name: grant select privileges to all tables to the local-backup user
     postgresql_privs:
-      database: "{{ item }}"
+      login_db: "{{ item }}"
       type: table
       schema: public
       objs: ALL_IN_SCHEMA
@@ -60,7 +60,7 @@
 
   - name: grant select privileges to all sequences to the local-backup user
     postgresql_privs:
-      database: "{{ item }}"
+      login_db: "{{ item }}"
       type: sequence
       schema: public
       objs: ALL_IN_SCHEMA
@@ -70,7 +70,7 @@
 
   - name: grant select privileges to future tables to the local-backup user
     postgresql_privs:
-      db: "{{ item }}"
+      login_db: "{{ item }}"
       schema: public
       objs: TABLES
       privs: SELECT
@@ -80,7 +80,7 @@
 
   - name: grant select privileges to future sequences to the local-backup user
     postgresql_privs:
-      db: "{{ item }}"
+      login_db: "{{ item }}"
       schema: public
       objs: SEQUENCES
       privs: SELECT

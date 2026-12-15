@@ -1,0 +1,145 @@
+#!/usr/bin/env -S uv run --script --locked --managed-python
+# /// script
+# requires-python = ">=3.12.16,<3.13"
+# dependencies = [
+#     "ansible==10.1.0",
+#     "boto3==1.43.117",
+#     "certifi==2026.10.19",
+#     "passlib==1.7.4",
+# ]
+#
+# [tool.uv]
+# required-version = ">=0.13.6"
+# ///
+
+import argparse
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import os
+import platform
+
+BASE_PATH = pathlib.Path(__file__).resolve().parent
+
+# The SSM parameters read by the playbooks live in the legacy AWS account.
+# Keep in sync with the profile in terragrunt/accounts/legacy/account.json.
+AWS_PROFILE = "legacy"
+
+# If any of these is set, AWS_PROFILE is left untouched: the amazon.aws
+# lookups refuse to combine a profile with credentials.
+AWS_ENV_VARS = (
+    "AWS_PROFILE",
+    "AWS_DEFAULT_PROFILE",
+    "AWS_ACCESS_KEY_ID",
+    "AWS_SECRET_ACCESS_KEY",
+    "AWS_SESSION_TOKEN",
+)
+
+
+def install_ansible_galaxy_dependencies():
+    requirements = BASE_PATH / "requirements.yml"
+    installed_requirements = BASE_PATH / ".installed-galaxy-requirements.yml"
+
+    # Avoid unnecessary work by checking if the requirements are already installed
+    if installed_requirements.exists() and \
+            installed_requirements.read_bytes() == requirements.read_bytes():
+        return
+
+    subprocess.run([
+        sys.executable, "-m", "ansible.cli.galaxy",
+        "install", "-r", str(requirements),
+    ], check=True)
+
+    shutil.copy(str(requirements), str(installed_requirements))
+
+
+def run_playbook(args):
+    env_dir = BASE_PATH / "envs" / args.env
+    tempdir = pathlib.Path(tempfile.mkdtemp())
+    try:
+        # Create a temporary directory merging together the chosen
+        # environment, the chosen playbook and the shared files.
+        (tempdir / "play").mkdir()
+        (tempdir / "play" / "roles").symlink_to(BASE_PATH / "roles")
+        (tempdir / "play" / "group_vars").symlink_to(BASE_PATH / "group_vars")
+        (tempdir / "play" / "playbook.yml").symlink_to(
+            BASE_PATH / "playbooks/monitoring.yml"
+        )
+        (tempdir / "env").symlink_to(env_dir)
+        (tempdir / "ansible.cfg").symlink_to(BASE_PATH / "ansible.cfg")
+
+        # Invoke Ansible using the interpreter and environment selected by uv.
+        ansible_args = [
+            sys.executable, "-m", "ansible.cli.playbook",
+            "-i", str(tempdir / "env" / "hosts"),
+            "--extra-vars", f"vars_environment={args.env}",
+            str(tempdir / "play" / "playbook.yml"),
+        ]
+        if args.user is not None:
+            ansible_args += ["-u", args.user]
+        if args.start_at_task is not None:
+            ansible_args += ["--start-at-task", args.start_at_task]
+        if args.tags is not None:
+            ansible_args += ["--tags", args.tags]
+        if args.skip_tags is not None:
+            ansible_args += ["--skip-tags", args.skip_tags]
+        if args.limit is not None:
+            ansible_args += ["--limit", args.limit]
+        if args.check:
+            ansible_args += ["--check"]
+        if args.diff:
+            ansible_args += ["--diff"]
+        if args.verbose > 0:
+            ansible_args += [f"-{'v' * args.verbose}"]
+
+        env = os.environ.copy()
+        if not any(env.get(var) for var in AWS_ENV_VARS):
+            env["AWS_PROFILE"] = AWS_PROFILE
+        # Set environment variable if running on macOS to avoid python crash
+        if platform.system() == "Darwin":
+            env["OBJC_DISABLE_INITIALIZE_FORK_SAFETY"] = "true"
+
+        res = subprocess.run(ansible_args, cwd=str(tempdir), env=env)
+        if res.returncode != 0:
+            exit(1)
+    finally:
+        shutil.rmtree(str(tempdir), ignore_errors=True)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("env")
+    parser.add_argument(
+        "-u", "--user", help="user to log into instances as", default=None,
+    )
+    parser.add_argument(
+        "--start-at-task", help="start at a task with the provided name",
+        default=None,
+    )
+    parser.add_argument(
+        "--tags", help="run only these tags",
+        default=None,
+    )
+    parser.add_argument(
+        "--skip-tags", help="do not run these tags",
+        default=None,
+    )
+    parser.add_argument(
+        "--limit", help="limit execution to the specified hosts/groups",
+        default=None,
+    )
+    parser.add_argument(
+        "--check", help="perform an Ansible check run",
+        action="store_true",
+    )
+    parser.add_argument(
+        "--diff", help="perform an Ansible diff run",
+        action="store_true",
+    )
+    parser.add_argument('-v', '--verbose', action='count', default=0)
+    args = parser.parse_args()
+
+    install_ansible_galaxy_dependencies()
+    run_playbook(args)
