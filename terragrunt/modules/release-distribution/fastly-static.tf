@@ -29,6 +29,10 @@ resource "fastly_service_vcl" "static" {
     use_ssl           = true
     port              = 443
     ssl_cert_hostname = data.aws_s3_bucket.static.bucket_regional_domain_name
+
+    # Offer post-quantum key exchange on TLS 1.3 connections from Fastly to
+    # the S3 origin. This does not affect client-facing TLS.
+    ssl_enable_pq_kex = "true"
   }
 
   default_ttl = var.static_ttl
