@@ -107,21 +107,6 @@
     name: postfix
     state: absent
 
-- name: Uninstall fish from apt
-  apt:
-    name: fish
-    state: absent
-
-- name: Add fish repository
-  apt_repository:
-    repo: ppa:fish-shell/release-3
-
-- name: Install fish
-  apt:
-    name: fish
-    state: present
-    update_cache: yes
-
 - name: Uninstall valgrind from apt
   apt:
     name: valgrind

@@ -4,6 +4,76 @@
   become: yes
   become_user: root
 
+  # Clean up before the common role refreshes APT.
+  pre_tasks:
+    - name: Retire the fish 3 and 4 PPAs
+      tags: [fish]
+      vars:
+        fish_ppa_uri: 'https?://ppa\.launchpad(?:content)?\.net/fish-shell/release-[34]/ubuntu/?'
+      block:
+        - name: Find fish PPA files across Ubuntu releases
+          ansible.builtin.find:
+            paths: /etc/apt/sources.list.d
+            file_type: file
+            patterns:
+              - 'ppa_fish_shell_release_[34]_*.list'
+              - 'ppa_fish_shell_release_[34]_*.sources'
+          register: fish_ppa_files
+
+        - name: Read fish Deb822 files before retiring them
+          ansible.builtin.slurp:
+            src: "{{ item }}"
+          loop: "{{ fish_ppa_files.files | map(attribute='path') | select('search', '[.]sources$') | list }}"
+          register: fish_deb822
+
+        # A Deb822 file can contain multiple repositories or continued URIs.
+        - name: Stop if a Deb822 file contains other sources or needs manual review
+          ansible.builtin.assert:
+            that:
+              - lines | select('match', '(?i)^URIs:') | list | length > 0
+              - lines | select('match', '(?i)^URIs:') | reject('match', '(?i)^URIs:[ \t]+' ~ fish_ppa_uri ~ '[ \t]*$') | list | length == 0
+              - lines | select('match', '^[ \t]+[^ \t]') | list | length == 0
+            fail_msg: "Review {{ item.source }} before retiring the fish PPAs."
+          vars:
+            lines: "{{ (item.content | b64decode).splitlines() }}"
+          loop: "{{ fish_deb822.results }}"
+          loop_control:
+            label: "{{ item.source }}"
+
+        - name: Back up dedicated fish Deb822 files outside APT's active extensions
+          ansible.builtin.command:
+            argv:
+              - mv
+              - --
+              - "{{ item.source }}"
+              - "{{ item.source }}.{{ ansible_facts.date_time.epoch }}.save"
+            removes: "{{ item.source }}"
+          loop: "{{ fish_deb822.results }}"
+          loop_control:
+            label: "{{ item.source }}"
+          register: fish_sources_cleanup
+
+        - name: Remove fish 3 and 4 lines and preserve unrelated APT entries
+          ansible.builtin.lineinfile:
+            path: "{{ item }}"
+            regexp: '^\s*#?\s*deb(?:-src)?\s+(?:\[[^\]]+\]\s+)?{{ fish_ppa_uri }}\s+'
+            state: absent
+            backup: true
+          loop: "{{ fish_ppa_files.files | map(attribute='path') | select('search', '[.]list$') | list }}"
+          register: fish_list_cleanup
+
+        - name: Refresh APT after removing either type of source
+          ansible.builtin.apt:
+            update_cache: true
+          when: fish_list_cleanup is changed or fish_sources_cleanup is changed
+
+        - name: Verify that APT no longer offers fish from either PPA
+          ansible.builtin.command: apt-cache policy fish
+          register: fish_policy
+          changed_when: false
+          failed_when: fish_policy.rc != 0 or fish_policy.stdout is search(fish_ppa_uri)
+          when: not ansible_check_mode
+
   roles:
 
     - role: common
