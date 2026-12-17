@@ -10,10 +10,6 @@ variable "name" {
   type = string
 }
 
-variable "repo" {
-  type = string
-}
-
 variable "platform_version" {
   type = string
 }

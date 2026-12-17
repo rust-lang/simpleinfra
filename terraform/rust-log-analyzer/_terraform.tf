@@ -8,10 +8,6 @@ terraform {
       source  = "hashicorp/aws"
       version = "~> 5.64"
     }
-    github = {
-      source  = "integrations/github"
-      version = "~> 6.2.3"
-    }
   }
 
   backend "s3" {
