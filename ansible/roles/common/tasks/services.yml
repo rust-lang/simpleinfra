@@ -1,17 +1,21 @@
 ---
 
-- name: Disable the fwupd-refresh timer
-  ansible.builtin.systemd:
-    enabled: false
-    state: stopped
-    name: fwupd-refresh.timer
-  # Not all of our hosts actually have this, just ignore it if it fails.
-  ignore_errors: true
+- name: Check whether fwupd-refresh units exist
+  ansible.builtin.command:
+    cmd: systemctl show --property=LoadState --value {{ item }}
+  loop:
+    - fwupd-refresh.timer
+    - fwupd-refresh.service
+  register: fwupd_refresh_units
+  changed_when: false
+  check_mode: false
 
-- name: Disable the fwupd-refresh service
+- name: Disable fwupd-refresh units
   ansible.builtin.systemd:
+    name: "{{ item.item }}"
     enabled: false
     state: stopped
-    name: fwupd-refresh.service
-  # Not all of our hosts actually have this, just ignore it if it fails.
-  ignore_errors: true
+  loop: "{{ fwupd_refresh_units.results }}"
+  loop_control:
+    label: "{{ item.item }}"
+  when: item.stdout != 'not-found'
