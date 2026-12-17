@@ -1,4 +1,4 @@
-// ECS deployment and CI integration of rust-log-analyzer.
+// ECS deployment of rust-log-analyzer.
 
 module "rla" {
   source         = "../shared/modules/ecs-app"
@@ -6,7 +6,6 @@ module "rla" {
 
   env  = "prod"
   name = "rust-log-analyzer"
-  repo = "rust-lang/rust-log-analyzer"
 
   cpu              = 1024
   memory           = 2048

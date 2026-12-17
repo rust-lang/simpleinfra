@@ -1,3 +1,10 @@
+// ECR repository which will store the Docker image powering the application.
+
+module "ecr" {
+  source = "../ecr-repo"
+  name   = var.name
+}
+
 // IAM Role used during the execution of the application, granting all
 // permissions needed at runtime.
 
