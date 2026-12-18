@@ -2,11 +2,14 @@
 
 set -euo pipefail
 
-# Disable the algif_aead kernel module to mitigate CVE-2026-31431
+
+# Mitigation for copy fail (CVE-2026-31431)
+# https://nvd.nist.gov/vuln/detail/cve-2026-31431
+# Disable the algif_aead kernel module
 echo "install algif_aead /bin/false" | sudo tee /etc/modprobe.d/disable-algif.conf
 sudo rmmod algif_aead 2>/dev/null || true
 
-# Workaroud for dirtyfrag
+# Mitigation for dirty-frag (CVE-2026-43284 and CVE-2026-43500)
 # https://github.com/V4bel/dirtyfrag/blob/master/README.md#mitigation
 # https://ubuntu.com/blog/dirty-frag-linux-vulnerability-fixes-available
 sudo tee /etc/modprobe.d/dirtyfrag.conf > /dev/null <<'EOF'
@@ -15,6 +18,18 @@ install esp6 /bin/false
 install rxrpc /bin/false
 EOF
 sudo rmmod esp4 esp6 rxrpc 2>/dev/null || true
+
+# Mitigation for dirty-wrap (CVE-2026-145930)
+# https://agus.red/DirtyWrap
+# https://ubuntu.com/security/CVE-2026-145930
+#
+# Unlike the mitigations above, abort if the module is loaded and can't be
+# removed: agents run untrusted code, so don't start one on a vulnerable host.
+echo "install tls /bin/false" | sudo tee /etc/modprobe.d/dirtywrap.conf
+if [ -d /sys/module/tls ]; then
+    sudo modprobe -r bonding tls
+fi
+
 sudo sysctl -w vm.drop_caches=3 || true
 
 mkdir -p /opt

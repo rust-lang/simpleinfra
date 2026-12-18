@@ -1,6 +1,7 @@
 ---
-# Mitigate CVE-2026-31431 (https://copy.fail)
-
+#---------------------------------------------------------------
+# Mitigation for copy fail (CVE-2026-31431)
+# https://nvd.nist.gov/vuln/detail/cve-2026-31431
 - name: disable algif_aead kernel module
   copy:
     dest: /etc/modprobe.d/disable-algif.conf
@@ -15,9 +16,11 @@
   register: algif_aead_rmmod
   changed_when: algif_aead_rmmod.rc == 0
   failed_when: false
+#---------------------------------------------------------------
 
-# Mitigation for dirtyfrag (https://github.com/V4bel/dirtyfraf)
-
+#---------------------------------------------------------------
+# Mitigation for dirtyfrag (CVE-2026-43284 and CVE-2026-43500)
+# https://ubuntu.com/blog/dirty-frag-linux-vulnerability-fixes-available
 - name: disable esp4, esp6 and rxrpc kernel modules
   copy:
     dest: /etc/modprobe.d/dirtyfrag.conf
@@ -34,8 +37,59 @@
   register: esp4_esp6_rxrpc_rmmod
   changed_when: esp4_esp6_rxrpc_rmmod.rc == 0
   failed_when: false
+#---------------------------------------------------------------
+
+#---------------------------------------------------------------
+# Mitigation for dirty-wrap (CVE-2026-145930)
+#
+# Remove once all hosts run a kernel with the fix:
+# https://ubuntu.com/security/CVE-2026-145930
+# https://agus.red/DirtyWrap
+#
+# bonding and some NIC drivers (mlx5_core, cxgb4, nfp, ...) depend on tls, so
+# blocking it would stop them from loading on the next boot. Refuse to touch
+# hosts relying on them: those need a fixed kernel instead.
+
+- name: find kernel modules depending on tls
+  find:
+    paths: /sys/module/tls/holders
+    file_type: any
+  register: tls_holders
+
+- name: find bonded network interfaces
+  find:
+    paths: /proc/net/bonding
+    file_type: any
+  register: bonded_interfaces
+
+- name: ensure the tls kernel module can be safely disabled
+  assert:
+    that:
+      - tls_holders.files | map(attribute='path') | map('basename') | difference(['bonding']) | length == 0
+      - bonded_interfaces.matched == 0
+    fail_msg: >-
+      {{ inventory_hostname }} relies on the tls kernel module
+      (used by: {{ tls_holders.files | map(attribute='path') | map('basename') | join(', ') }};
+      bonds: {{ bonded_interfaces.matched }}). Install a fixed kernel instead.
+
+- name: disable tls kernel module
+  copy:
+    dest: /etc/modprobe.d/dirtywrap.conf
+    content: |
+      install tls /bin/false
+    owner: root
+    group: root
+    mode: "0644"
+
+# Unlike the mitigations above, fail if the module can't be unloaded: the host
+# is still vulnerable until it's rebooted.
+- name: unload tls kernel module
+  command:
+    cmd: modprobe -r bonding tls
+    removes: /sys/module/tls
 
 - name: drop vm pages caches
   ansible.builtin.command: sysctl -w vm.drop_caches=3
   become: true
   changed_when: true
+#---------------------------------------------------------------
