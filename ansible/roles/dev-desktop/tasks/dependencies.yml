@@ -221,7 +221,7 @@
   apt:
     name:
       - nodejs
-    state: present
+    state: latest
     update_cache: yes
 
 - name: Install mosh
