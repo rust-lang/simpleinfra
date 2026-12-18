@@ -1,9 +1,0 @@
-# GitHub Actions
-
-This directory contains some shared [GitHub Actions][docs] used on CIs managed
-by the Rust Infrastructure team. There are no stability guarantees for these
-actions, since they're supposed to only be used in infra managed by us.
-
-* [**upload-docker-image**](upload-docker-image): upload a Docker image to ECR.
-
-[docs]: https://help.github.com/en/articles/about-actions
