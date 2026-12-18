@@ -15,6 +15,18 @@ install esp6 /bin/false
 install rxrpc /bin/false
 EOF
 sudo rmmod esp4 esp6 rxrpc 2>/dev/null || true
+
+# Mitigation for Dirty Wrap, CVE-2026-145930
+# https://agus.red/DirtyWrap
+# https://ubuntu.com/security/CVE-2026-145930
+#
+# Unlike the mitigations above, abort if the module is loaded and can't be
+# removed: agents run untrusted code, so don't start one on a vulnerable host.
+echo "install tls /bin/false" | sudo tee /etc/modprobe.d/dirtywrap.conf
+if [ -d /sys/module/tls ]; then
+    sudo modprobe -r bonding tls
+fi
+
 sudo sysctl -w vm.drop_caches=3 || true
 
 mkdir -p /opt

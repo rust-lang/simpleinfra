@@ -35,6 +35,53 @@
   changed_when: esp4_esp6_rxrpc_rmmod.rc == 0
   failed_when: false
 
+# Mitigation for Dirty Wrap, CVE-2026-145930 (https://agus.red/DirtyWrap)
+#
+# Remove once all hosts run a kernel with the fix:
+# https://ubuntu.com/security/CVE-2026-145930
+#
+# bonding and some NIC drivers (mlx5_core, cxgb4, nfp, ...) depend on tls, so
+# blocking it would stop them from loading on the next boot. Refuse to touch
+# hosts relying on them: those need a fixed kernel instead.
+
+- name: find kernel modules depending on tls
+  find:
+    paths: /sys/module/tls/holders
+    file_type: any
+  register: tls_holders
+
+- name: find bonded network interfaces
+  find:
+    paths: /proc/net/bonding
+    file_type: any
+  register: bonded_interfaces
+
+- name: ensure the tls kernel module can be safely disabled
+  assert:
+    that:
+      - tls_holders.files | map(attribute='path') | map('basename') | difference(['bonding']) | length == 0
+      - bonded_interfaces.matched == 0
+    fail_msg: >-
+      {{ inventory_hostname }} relies on the tls kernel module
+      (used by: {{ tls_holders.files | map(attribute='path') | map('basename') | join(', ') }};
+      bonds: {{ bonded_interfaces.matched }}). Install a fixed kernel instead.
+
+- name: disable tls kernel module
+  copy:
+    dest: /etc/modprobe.d/dirtywrap.conf
+    content: |
+      install tls /bin/false
+    owner: root
+    group: root
+    mode: "0644"
+
+# Unlike the mitigations above, fail if the module can't be unloaded: the host
+# is still vulnerable until it's rebooted.
+- name: unload tls kernel module
+  command:
+    cmd: modprobe -r bonding tls
+    removes: /sys/module/tls
+
 - name: drop vm pages caches
   ansible.builtin.command: sysctl -w vm.drop_caches=3
   become: true
