@@ -4,7 +4,9 @@
 - include_tasks: ubuntu-pro.yml
   when:
     - ansible_facts.distribution | default("") == "Ubuntu"
-- include_tasks: kernel.yml
+- import_tasks: kernel.yml
+  tags:
+    - kernel-security-remediations
 - include_tasks: users.yml
 - include_tasks: ssh.yml
 - include_tasks: networking.yml
