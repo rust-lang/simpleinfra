@@ -15,7 +15,7 @@ inputs = {
       # vCPUs: 32, RAM: 64 GiB, AMD Milan.
       instance_type = "c4d-highcpu-32"
       storage_type  = "hyperdisk-balanced"
-      storage       = 2000
+      storage       = 4000
     }
   }
 }
