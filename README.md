@@ -14,7 +14,6 @@ infrastructure team][team] to manage our services. Using some of the tools in
 this repo require privileges only infra team members have.
 
 * [**ansible**](ansible/README.md): Ansible playbooks to deploy our servers
-* [**aws-creds**][aws-2fa]: log into AWS with two factor authentication
 * [**github-actions**](github-actions/README.md): shared actions for GitHub
   Actions
 * [**setup-deploy-keys**](#setup-deploy-keys): automation for GitHub deploy keys
@@ -25,7 +24,6 @@ this repo require privileges only infra team members have.
 
 The contents of this repository are released under the MIT license.
 
-[aws-2fa]: https://forge.rust-lang.org/infra/docs/aws-access.html#2-factor-authentication
 [team]: https://github.com/rust-lang/infra-team
 
 ## setup-deploy-keys

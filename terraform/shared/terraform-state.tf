@@ -74,7 +74,7 @@ resource "aws_s3_bucket_policy" "rust_terraform" {
             "aws:userId" = concat(
               // Root account — always allowed
               [data.aws_caller_identity.current.account_id],
-              // IAM users (SSO session via aws-creds.py)
+              // IAM users
               [for name, user in data.aws_iam_user.rust_terraform_allowed : user.user_id],
               // SSO users (SSO session via AWS Identity Center)
               local.terraform_state_allowed_sso_userids,

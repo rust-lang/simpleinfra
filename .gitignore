@@ -13,6 +13,7 @@ __pycache__
 terragrunt-generated-*.tf
 .terragrunt-cache
 
+# Left behind by the removed aws-creds.py
 .aws-creds-mfa-arn
 
 # Devcontainers custom files, ignore everything inside this folder
