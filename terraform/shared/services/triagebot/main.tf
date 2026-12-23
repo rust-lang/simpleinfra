@@ -12,6 +12,7 @@ data "aws_ssm_parameter" "triagebot" {
     "zulip-token",
     "zulip-api-token",
     "github-app-private-key",
+    "github-aux-app-private-key",
     "crates-io-yank-token",
   ])
   name = "/prod/ecs/triagebot/${each.value}"
@@ -93,6 +94,14 @@ module "ecs_task" {
       {
         "name": "GITHUB_APP_INSTALLATION_ID",
         "value": "7785844"
+      },
+      {
+        "name": "GITHUB_AUX_APP_ID",
+        "value": "6352914"
+      },
+      {
+        "name": "GITHUB_AUX_APP_INSTALLATION_ID",
+        "value": "196296680"
       }
     ],
     "secrets": [
@@ -115,6 +124,10 @@ module "ecs_task" {
       {
         "name": "GITHUB_APP_PRIVATE_KEY",
         "valueFrom": "${data.aws_ssm_parameter.triagebot["github-app-private-key"].arn}"
+      },
+      {
+        "name": "GITHUB_AUX_APP_PRIVATE_KEY",
+        "valueFrom": "${data.aws_ssm_parameter.triagebot["github-aux-app-private-key"].arn}"
       },
       {
         "name": "DATABASE_URL",
