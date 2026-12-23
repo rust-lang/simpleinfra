@@ -112,6 +112,7 @@ locals {
 
   docs_rs_service_ids = [
     "PqekaQ4n2Cy4QOG85AjuAH", # docs.rs
+    "SQDJTqXCCasWveVToeSK3X", # docs-rs-staging.rust-lang.net
   ]
 }
 
