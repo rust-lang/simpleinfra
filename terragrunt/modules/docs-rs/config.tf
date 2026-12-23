@@ -7,7 +7,7 @@ locals {
   # Each account uses the same Datadog parameter name.
   datadog = {
     api_key_parameter_arn = data.aws_ssm_parameter.datadog.arn
-    environment           = var.github_environment
+    environment           = var.datadog_environment
   }
 
   # Shared defaults for docs.rs containers. Tasks can merge in their own

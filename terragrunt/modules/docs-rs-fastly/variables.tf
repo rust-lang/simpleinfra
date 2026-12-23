@@ -1,0 +1,45 @@
+variable "domain" {
+  type        = string
+  description = "Domain served by Fastly. Must be the apex of the `zone_id` zone."
+}
+
+variable "zone_id" {
+  type        = string
+  description = "Route 53 zone for `domain`; gets the apex A/AAAA and TLS validation records."
+}
+
+variable "origin" {
+  type = object({
+    domain  = string
+    use_ssl = bool
+  })
+  description = "Origin backend; also sent as the Host header."
+}
+
+variable "datadog_env" {
+  type        = string
+  description = "Datadog `env` tag for logs emitted by the WASM service."
+}
+
+variable "datadog_api_key_parameter" {
+  type        = string
+  description = "SSM parameter holding the Datadog API key used by the Fastly log endpoints."
+}
+
+variable "store_name_prefix" {
+  type        = string
+  description = "Prefix for the Fastly config and secret store names, which are unique per Fastly account."
+}
+
+variable "shield_pop" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Fastly shield POP code; null disables origin shielding."
+}
+
+variable "hsts_max_age" {
+  type        = number
+  default     = 31557600
+  description = "Strict-Transport-Security max-age in seconds."
+}
