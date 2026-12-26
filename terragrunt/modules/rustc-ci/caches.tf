@@ -56,7 +56,13 @@ resource "aws_s3_bucket_policy" "caches" {
   })
 }
 
+moved {
+  from = module.caches_user
+  to   = module.caches_user[0]
+}
+
 module "caches_user" {
+  count  = var.env == "prod" ? 1 : 0
   source = "../gha-iam-user"
 
   org  = "rust-lang"
@@ -67,9 +73,15 @@ module "caches_user" {
   env_prefix  = "CACHES"
 }
 
+moved {
+  from = aws_iam_user_policy.caches_write
+  to   = aws_iam_user_policy.caches_write[0]
+}
+
 resource "aws_iam_user_policy" "caches_write" {
-  name = "caches-write"
-  user = module.caches_user.user_name
+  count = length(module.caches_user)
+  name  = "caches-write"
+  user  = module.caches_user[count.index].user_name
 
   policy = jsonencode({
     Version = "2012-10-17"
