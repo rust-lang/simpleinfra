@@ -18,6 +18,7 @@ locals {
           secrets = {
             DOCSRS_DATABASE_URL       = aws_ssm_parameter.connection_url.name,
             DOCSRS_GITHUB_ACCESSTOKEN = local.github_token_parameter
+            DOCSRS_REGISTRY_API_TOKEN = data.aws_ssm_parameter.registry_api_token.name
             SENTRY_DSN                = local.sentry_dsn_parameter
           }
           runsc_version = "20261012.0"

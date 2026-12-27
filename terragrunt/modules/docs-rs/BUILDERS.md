@@ -39,7 +39,9 @@ Per-crate memory exceptions can exceed the default build limit. Changing
 
 Terraform manages `/docs-rs/database-url`. The existing SecureString parameter
 `/docs-rs/github-access-token` must exist in each account and contain a valid GitHub
-token; it is shared with the registry watcher. Sentry reporting also requires
+token; it is shared with the registry watcher. The SecureString
+`/docs-rs/registry-api-token`, shared with the Fargate tasks, must exist too; see
+[the setup instructions](README.md#shared-registry-api-token). Sentry reporting also requires
 the account-local SecureString `/docs-rs/sentry-dsn`. The host Datadog Agent
 requires `/docs-rs/datadog-api-key`, shared with the Fargate tasks. Terraform reads
 parameter metadata without requesting decryption.
@@ -63,7 +65,8 @@ Terraform renders non-secret configuration, the selected image, and SSM paramete
 names into `/etc/docs-rs/host.json`. `builder.service` runs
 `/usr/local/sbin/docs-rs-builder`. On every service start the launcher:
 
-1. Fetches the database URL, GitHub token, and Sentry DSN from SSM with the instance role.
+1. Fetches the database URL, GitHub token, registry API token, and Sentry DSN from
+   SSM with the instance role.
 2. Writes non-secret settings and secret values to a root-only
    `/run/docs-rs/builder.env`, rejecting empty or multiline secret values.
 3. Authenticates to ECR and pulls the configured image. ECR credentials are stored
@@ -78,7 +81,7 @@ Container environment values remain accessible to administrators with Docker
 access. Application secret rotations take effect on controller restart or host
 replacement. The Datadog API key is fetched separately during bootstrap.
 
-The instance role grants SSM access to only the database, GitHub token, Sentry,
+The instance role grants SSM access to only the database, GitHub token, registry API token, Sentry,
 and Datadog parameters, ECR pull, S3 access to the docs.rs bucket, and completion
 of its ASG's launch hook. No cross-account role assumption is needed.
 
