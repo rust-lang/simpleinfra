@@ -55,6 +55,16 @@ variable "web_count" {
   }
 }
 
+variable "web_config" {
+  description = "Size of each web task. CPU units and memory (MiB) must be a valid Fargate combination and include the Datadog sidecars, which take 256 CPU units and 1024 MiB. The archive index cache (GiB) can be at most 170, as Fargate limits task storage to 200 GiB."
+  type = object({
+    cpu                     = number
+    memory                  = number
+    archive_index_cache_gib = number
+  })
+  nullable = false
+}
+
 variable "builder_count" {
   description = "Fixed desired capacity of the identical builder Auto Scaling group."
   type        = number
@@ -87,7 +97,6 @@ variable "builder_config" {
     volume_size        = optional(number, 64)
     volume_iops        = optional(number, 3000)
     volume_throughput  = optional(number, 125)
-    build_cpu_limit    = optional(number, 1)
     build_memory_limit = optional(string, "2GiB")
   })
   nullable = false

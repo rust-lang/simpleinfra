@@ -30,16 +30,23 @@ inputs = {
   domain                    = "docs-rs-prod.rust-lang.net"
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
-  web_count                 = 2
+  web_count                 = 3
+  web_config = {
+    # Task totals: 4 vCPU, 16 GiB RAM. The app gets 15 GiB, the rest is for Datadog.
+    # Initial estimate from legacy usage; revisit after load testing.
+    cpu                     = 4096
+    memory                  = 16384
+    archive_index_cache_gib = 170 # Fargate maximum: 200 GiB task storage minus 30 GiB headroom.
+  }
   # Until the switch from the legacy infra, don't run the services that write to the
   # database and storage.
   builder_count             = 0
   watcher_enabled           = false
   consistency_check_enabled = false
   builder_config = {
-    # 16 vCPU, 32 GiB RAM: headroom for 12-vCPU builds and 12 GiB memory exceptions.
-    instance_type      = "c8i.4xlarge"
-    build_cpu_limit    = 12
+    # 8 vCPU, 16 GiB RAM. Just enough for per-crate exceptions of 12 GiB; docs.rs checks
+    # the available memory before each build.
+    instance_type      = "c8i.2xlarge"
     build_memory_limit = "6GiB" # default; per-crate exceptions can raise this.
     # Current legacy EBS performance.
     volume_iops       = 8000
@@ -59,7 +66,7 @@ inputs = {
     log_lock_waits             = "1"
   }
   db_pool = {
-    web     = { min_idle = 1, max_size = 10 }
+    web     = { min_idle = 20, max_size = 50 } # Per task; three tasks match the legacy totals of 60 / 150.
     watcher = { min_idle = 1, max_size = 10 }
     builder = { min_idle = 1, max_size = 4 }
   }

@@ -33,12 +33,17 @@ inputs = {
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
   disallow_search_engines   = true
   web_count                 = 2
-  builder_count             = 2
+  web_config = {
+    # Task totals: 1 vCPU, 2 GiB RAM. The app gets 1 GiB, the rest is for Datadog.
+    cpu                     = 1024
+    memory                  = 2048
+    archive_index_cache_gib = 10
+  }
+  builder_count = 2
   builder_config = {
-    # Each host: 4 vCPU, 8 GiB RAM, with a 6 GiB build limit.
+    # Each host: 4 vCPU, 8 GiB RAM. About 6 GiB are free for builds, so stay well below that.
     instance_type      = "c8i.xlarge"
-    build_cpu_limit    = 3
-    build_memory_limit = "6GiB"
+    build_memory_limit = "4GiB"
   }
   # Public Datadog embeds, shown on the build queue page.
   build_queue_graph_urls = [
