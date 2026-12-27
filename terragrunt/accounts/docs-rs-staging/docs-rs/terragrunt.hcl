@@ -30,6 +30,7 @@ inputs = {
   domain                    = "docs-rs-staging.rust-lang.net"
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
+  disallow_search_engines   = true
   web_count                 = 2
   builder_count             = 2
   builder_config = {
