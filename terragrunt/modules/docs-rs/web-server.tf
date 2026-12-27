@@ -43,7 +43,9 @@ module "web" {
     DOCSRS_MAX_POOL_SIZE  = tostring(var.db_pool.web.max_size)
   })
 
-  computed_secrets = local.common_computed_secrets
+  computed_secrets = merge(local.common_computed_secrets, {
+    DOCSRS_CRATESIO_TOKEN = data.aws_ssm_parameter.cratesio_token.arn
+  })
 
   # Let in-flight requests run to their timeout while a task drains.
   deregistration_delay_s = var.request_timeout_s + 10

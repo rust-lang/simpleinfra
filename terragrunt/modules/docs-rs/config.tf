@@ -50,6 +50,13 @@ data "aws_ssm_parameter" "registry_api_token" {
   with_decryption = false
 }
 
+# Token crates.io uses to authenticate rebuild requests to the web server. Supply
+# it in each account's Parameter Store, outside Terraform.
+data "aws_ssm_parameter" "cratesio_token" {
+  name            = "/docs-rs/cratesio-token"
+  with_decryption = false
+}
+
 # Supply the DSN in each account's Parameter Store, outside Terraform.
 data "aws_ssm_parameter" "sentry_dsn" {
   name            = local.sentry_dsn_parameter
