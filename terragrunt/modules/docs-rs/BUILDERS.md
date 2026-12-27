@@ -14,9 +14,10 @@ The security group has no inbound rules, including SSH. No interactive host-acce
 method or automatic workload scaling policy is configured.
 
 Hosts keep their AMI-provided hostnames and have instance identities rather than
-stable numbered names or DNS records. Outputs expose `builder_autoscaling_group_name`,
-`builder_launch_template_id`, `builder_launch_template_version`, and
-`builder_repository_url`.
+stable numbered names or DNS records. The launcher sets `DOCSRS_BUILD_SERVER_NAME`,
+shown on `/about/builds`, to the instance ID. Outputs expose
+`builder_autoscaling_group_name`, `builder_launch_template_id`,
+`builder_launch_template_version`, and `builder_repository_url`.
 
 The ASG replaces hosts that fail EC2 health checks. A launch lifecycle hook keeps
 new hosts in `Pending:Wait` until bootstrap sees the builder container running
