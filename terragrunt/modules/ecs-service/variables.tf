@@ -91,3 +91,11 @@ variable "deregistration_delay_s" {
   default     = 30
   description = "How long the ALB lets in-flight requests finish on a deregistering task"
 }
+
+variable "required_headers" {
+  type        = map(string)
+  default     = {}
+  nullable    = false
+  sensitive   = true
+  description = "Only forward requests that carry all of these headers (name => value)"
+}

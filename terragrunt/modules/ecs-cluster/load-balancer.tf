@@ -25,6 +25,13 @@ resource "aws_route53_record" "lb" {
   records = [aws_lb.lb.dns_name]
 }
 
+data "fastly_ip_ranges" "fastly" {}
+
+locals {
+  ingress_cidr_blocks      = var.restrict_ingress_to_fastly ? data.fastly_ip_ranges.fastly.cidr_blocks : ["0.0.0.0/0"]
+  ingress_ipv6_cidr_blocks = var.restrict_ingress_to_fastly ? data.fastly_ip_ranges.fastly.ipv6_cidr_blocks : ["::/0"]
+}
+
 resource "aws_security_group" "lb" {
   name        = "${var.cluster_name}-load-balancer"
   description = "Allow incoming traffic for the load balancer"
@@ -34,16 +41,16 @@ resource "aws_security_group" "lb" {
     from_port        = 80
     to_port          = 80
     protocol         = "tcp"
-    cidr_blocks      = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
+    cidr_blocks      = local.ingress_cidr_blocks
+    ipv6_cidr_blocks = local.ingress_ipv6_cidr_blocks
   }
 
   ingress {
     from_port        = 443
     to_port          = 443
     protocol         = "tcp"
-    cidr_blocks      = ["0.0.0.0/0"]
-    ipv6_cidr_blocks = ["::/0"]
+    cidr_blocks      = local.ingress_cidr_blocks
+    ipv6_cidr_blocks = local.ingress_ipv6_cidr_blocks
   }
 
   egress {

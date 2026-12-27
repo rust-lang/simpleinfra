@@ -31,8 +31,9 @@ Runtime settings come from the config store (`docs_rs_config` resource link):
 - `FASTLY_API_KEY` must be exported, as for the other Fastly modules.
 - The SSM parameter named by `datadog_api_key_parameter` must exist.
 - After the first apply, set the `origin-auth` secret in the new secret store
-  (Fastly UI) to a random value. Edge and shield POPs use it to recognize each
-  other. The origin does not verify it yet.
+  (Fastly UI). Edge and shield POPs use it to recognize each other, and the
+  origin only serves requests carrying it. With `require_origin_auth` in the
+  `docs-rs` module, take the value from the `/docs-rs/origin-auth` SSM parameter.
 - Add the new service ID to `terraform/team-members-fastly/users.tf` to grant
   docs.rs team members access.
 

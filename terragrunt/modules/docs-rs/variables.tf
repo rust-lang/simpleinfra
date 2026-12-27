@@ -3,11 +3,6 @@ variable "zone_id" {
   description = "The DNS zone where the DNS records should live"
 }
 
-variable "domain" {
-  type        = string
-  description = "The domain of the docs.rs instance"
-}
-
 variable "private_subnet_ids" {
   type        = list(string)
   description = "Private subnet ids"
@@ -177,4 +172,10 @@ variable "request_timeout_s" {
     condition     = var.cluster_config.lb_idle_timeout_s > var.request_timeout_s
     error_message = "The cluster ALB idle timeout must be longer than request_timeout_s, or slow requests get a 504 from the ALB."
   }
+}
+
+variable "require_origin_auth" {
+  type        = bool
+  default     = false
+  description = "Only serve requests that carry the `x-origin-auth` secret Fastly sends to the origin"
 }

@@ -3,6 +3,22 @@ resource "aws_security_group" "web" {
   name   = "docs-rs-web"
 }
 
+# Shared secret between Fastly and the load balancer. Copy the SSM value into the
+# `origin-auth` entry of the Fastly secret store: Fastly sends it as
+# `x-origin-auth`, and edge and shield POPs use it to recognize each other.
+resource "random_password" "origin_auth" {
+  count   = var.require_origin_auth ? 1 : 0
+  length  = 64
+  special = false # ALB header conditions treat `*` and `?` as wildcards.
+}
+
+resource "aws_ssm_parameter" "origin_auth" {
+  count = var.require_origin_auth ? 1 : 0
+  name  = "/docs-rs/origin-auth"
+  type  = "SecureString"
+  value = random_password.origin_auth[0].result
+}
+
 module "web" {
   source         = "../ecs-app"
   cluster_config = var.cluster_config
@@ -57,8 +73,9 @@ module "web" {
   expose_http = {
     container_port = 80
     prometheus     = null
-    domains        = [var.cluster_config.lb_domain, var.domain]
-    zone_id        = var.zone_id
+    # Fastly connects with this host (`override_host`); the public domain points to Fastly.
+    domains = [var.cluster_config.lb_domain]
+    zone_id = var.zone_id
 
     health_check_path     = "/-/health"
     health_check_interval = 5
@@ -67,6 +84,7 @@ module "web" {
     # Startup fills the DB pool to DOCSRS_MIN_POOL_IDLE before serving.
     health_check_grace_period_seconds = 60
   }
+  required_headers = var.require_origin_auth ? { "x-origin-auth" = random_password.origin_auth[0].result } : {}
 
   # Allow database access
   additional_security_group_ids = [aws_security_group.web.id]
