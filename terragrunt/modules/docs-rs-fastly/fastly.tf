@@ -74,6 +74,11 @@ resource "fastly_service_compute" "docs_rs" {
     name = var.domain
   }
 
+  # crate subdomains (`<crate>.<domain>`), only served when the web server has `DOCSRS_APEX_URL` set.
+  domain {
+    name = "*.${var.domain}"
+  }
+
   backend {
     name = "docs_rs_origin"
 
@@ -135,6 +140,7 @@ module "fastly_tls_subscription_globalsign_docs_rs" {
 
   domains = [
     var.domain,
+    "*.${var.domain}",
   ]
 
   depends_on = [fastly_service_compute.docs_rs]
@@ -148,6 +154,17 @@ resource "aws_route53_record" "webapp_apex" {
   for_each = toset(["AAAA", "A"])
   zone_id  = var.zone_id
   name     = var.domain
+  type     = each.value
+  ttl      = 60
+
+  records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls.dns_records : dns_record.record_value if dns_record.record_type == each.value]
+}
+
+# Explicit records in the zone (e.g. the ALB's `ecs.`) take precedence over the wildcard.
+resource "aws_route53_record" "webapp_wildcard" {
+  for_each = toset(["AAAA", "A"])
+  zone_id  = var.zone_id
+  name     = "*.${var.domain}"
   type     = each.value
   ttl      = 60
 

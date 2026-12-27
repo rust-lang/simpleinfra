@@ -37,6 +37,13 @@ variable "disallow_search_engines" {
   nullable    = false
 }
 
+variable "apex_url" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Public URL of the docs.rs apex (e.g. `https://docs.rs`); enables crate subdomains below it. Needs the wildcard DNS, TLS and Fastly domain from `docs-rs-fastly`."
+}
+
 variable "web_count" {
   description = "Fixed desired number of web service tasks."
   type        = number
