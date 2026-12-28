@@ -18,6 +18,12 @@ dependency "cluster" {
   config_path = "../ecs-cluster"
 }
 
+# Ordering only: docs-rs-fastly writes the SSM parameter
+# /docs-rs/fastly-service-sid-web that this unit reads.
+dependencies {
+  paths = ["../docs-rs-fastly"]
+}
+
 inputs = {
   request_timeout_s         = local.web.request_timeout_s
   zone_id                   = dependency.dns_zone.outputs.id
