@@ -31,6 +31,13 @@ resource "aws_db_parameter_group" "db" {
   name   = "docs-rs-postgres18"
   family = "postgres18"
 
+  # Needed for blue/green major version upgrades. Static, so changes need a reboot.
+  parameter {
+    name         = "rds.logical_replication"
+    value        = "1"
+    apply_method = "pending-reboot"
+  }
+
   dynamic "parameter" {
     for_each = var.db_parameters
     content {
