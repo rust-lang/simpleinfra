@@ -32,9 +32,10 @@ inputs = {
   disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
   web_count                 = 3
   web_config = {
-    # Task totals: 4 vCPU, 16 GiB RAM. The app gets 15 GiB, the rest is for Datadog.
-    # Initial estimate from legacy usage; revisit after load testing.
-    cpu                     = 4096
+    # Task totals: 8 vCPU, 16 GiB RAM. The app gets 15 GiB, the rest is for Datadog.
+    # First load test: ~10 ms CPU per request, so a normal peak hour (1,400/s) needs ~14 cores.
+    # Revisit after longer load tests.
+    cpu                     = 8192
     memory                  = 16384
     archive_index_cache_gib = 170 # Fargate maximum: 200 GiB task storage minus 30 GiB headroom.
   }
