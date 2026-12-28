@@ -13,7 +13,7 @@ can later be moved here 1:1 (`terraform state mv` with `-state`/`-state-out`).
 
 `domain` must be the apex of the Route 53 zone `zone_id`; Fastly's anycast IPs
 are published there as `A`/`AAAA` records, for the apex and, with
-`crate_subdomains`, for `*.<domain>` (crate subdomains, see `apex_url` in the
+`crate_subdomains`, for `*.<domain>` (crate subdomains, see `apex_domain` in the
 `docs-rs` module).
 
 ## WASM service

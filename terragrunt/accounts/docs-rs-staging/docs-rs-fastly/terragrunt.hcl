@@ -34,7 +34,7 @@ inputs = {
   # secret is missing. Then enable it with Ashburn, closest to the us-east-1 ALB:
   # shield_pop = "iad-va-us"
   hsts_max_age              = 300
-  crate_subdomains          = true # with `apex_url` in ../docs-rs
+  crate_subdomains          = true # with `apex_domain` in ../docs-rs
   datadog_env               = "staging"
   datadog_api_key_parameter = "/docs-rs/datadog-api-key"
   store_name_prefix         = "docs_rs_staging"

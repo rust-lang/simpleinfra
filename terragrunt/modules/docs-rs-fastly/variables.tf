@@ -42,7 +42,7 @@ variable "crate_subdomains" {
   type        = bool
   default     = false
   nullable    = false
-  description = "Also serve `*.<domain>` (Fastly domain, TLS and DNS), for crate subdomains. Pair with `apex_url` in the `docs-rs` module."
+  description = "Also serve `*.<domain>` (Fastly domain, TLS and DNS), for crate subdomains. Pair with `apex_domain` in the `docs-rs` module."
 }
 
 variable "hsts_max_age" {
