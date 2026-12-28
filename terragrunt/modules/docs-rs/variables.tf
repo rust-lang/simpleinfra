@@ -53,6 +53,20 @@ variable "builder_count" {
   }
 }
 
+variable "watcher_enabled" {
+  description = "Run the registry watcher service."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
+variable "consistency_check_enabled" {
+  description = "Run the scheduled daily database synchronization with the registry."
+  type        = bool
+  default     = true
+  nullable    = false
+}
+
 variable "builder_config" {
   description = "Shared amd64 EC2, EBS, and build limits for every builder host."
   type = object({

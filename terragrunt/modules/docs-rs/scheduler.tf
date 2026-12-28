@@ -61,6 +61,7 @@ resource "aws_scheduler_schedule" "consistency_check" {
   name        = "docs-rs-consistency-check"
   group_name  = aws_scheduler_schedule_group.docs_rs.name
   description = "Synchronize the docs.rs database with the registry"
+  state       = var.consistency_check_enabled ? "ENABLED" : "DISABLED"
 
   schedule_expression          = "cron(0 0 * * ? *)"
   schedule_expression_timezone = "UTC"
