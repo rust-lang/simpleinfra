@@ -160,7 +160,10 @@ resource "aws_route53_record" "webapp_apex" {
   records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls.dns_records : dns_record.record_value if dns_record.record_type == each.value]
 }
 
-# Explicit records in the zone (e.g. the ALB's `ecs.`) take precedence over the wildcard.
+# Explicit records in the zone take precedence over the wildcard, and hide the
+# crate subdomain of the same name: on staging, the ALB's `ecs.` record makes
+# `ecs.<domain>` unreachable for a crate called `ecs`. Fine for test envs; a
+# production zone must not hold any other records next to the wildcard.
 resource "aws_route53_record" "webapp_wildcard" {
   for_each = var.crate_subdomains ? toset(["AAAA", "A"]) : toset([])
   zone_id  = var.zone_id
