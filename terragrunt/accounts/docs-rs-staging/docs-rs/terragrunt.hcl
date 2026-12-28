@@ -20,6 +20,9 @@ dependency "cluster" {
 
 # Ordering only: docs-rs-fastly writes the SSM parameter
 # /docs-rs/fastly-service-sid-web that this unit reads.
+# On a fresh environment Fastly is therefore set up before this unit creates
+# the ALB listener rule for the origin host, so requests through Fastly get a
+# 404 from the ALB's default action until this unit is applied too.
 dependencies {
   paths = ["../docs-rs-fastly"]
 }
