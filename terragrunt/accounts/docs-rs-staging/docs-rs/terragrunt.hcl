@@ -29,6 +29,7 @@ inputs = {
   sentry_traces_sample_rate = 0.001
   domain                    = "docs-rs-staging.rust-lang.net"
   apex_domain               = "docs-rs-staging.rust-lang.net"
+  fastly_purge_enabled      = true
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
   disallow_search_engines   = true

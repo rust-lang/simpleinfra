@@ -74,6 +74,21 @@ defaults to `0.001`, and must be between 0 and 1. The application explicitly
 samples build transactions at 100% regardless of this default rate. Updating
 the DSN requires new tasks or a builder restart to reload the value.
 
+## CDN purging
+
+With `fastly_purge_enabled`, the watcher, builders and admin/release tasks purge
+Fastly surrogate keys after builds, deletions and releases. They read two parameters:
+
+- `/docs-rs/fastly-service-sid-web`: the service ID, written by
+  [`docs-rs-fastly`](../docs-rs-fastly/README.md). Apply that unit first.
+- `/docs-rs/fastly-api-token`: a SecureString with a Fastly automation token,
+  created by a Fastly superuser in the UI: `purge_select` scope, limited to
+  this environment's service. The Fastly provider can't create tokens.
+
+Only then does the web server serve invalidatable responses with long CDN cache
+times, which rely on these purges. Production stays disabled until it moves to
+`docs-rs-fastly`.
+
 ## Shared registry API token
 
 The registry API token identifies docs.rs requests for crates.io's higher rate

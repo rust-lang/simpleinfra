@@ -16,5 +16,5 @@ module "admin" {
     DOCSRS_MIN_POOL_IDLE = "1"
     DOCSRS_MAX_POOL_SIZE = "10"
   })
-  computed_secrets = local.common_computed_secrets
+  computed_secrets = merge(local.common_computed_secrets, local.fastly_computed_secrets)
 }
