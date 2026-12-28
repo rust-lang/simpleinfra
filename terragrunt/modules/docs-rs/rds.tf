@@ -27,20 +27,34 @@ resource "aws_security_group" "db" {
   }
 }
 
+resource "aws_db_parameter_group" "db" {
+  name   = "docs-rs-postgres18"
+  family = "postgres18"
+
+  dynamic "parameter" {
+    for_each = var.db_parameters
+    content {
+      name  = parameter.key
+      value = parameter.value
+    }
+  }
+}
+
 resource "aws_db_instance" "db" {
   identifier = "docs-rs"
 
   engine         = "postgres"
   engine_version = "18"
 
-  instance_class = var.db_instance_class
+  instance_class       = var.db_instance_class
+  parameter_group_name = aws_db_parameter_group.db.name
   # General Purpose SSD storage. RDS default.
   storage_type         = "gp3"
   db_subnet_group_name = aws_db_subnet_group.db.name
   # The allocated storage in GiB.
-  allocated_storage = 20
+  allocated_storage = var.db_storage.allocated
   # Storage autoscaling.
-  max_allocated_storage = 100
+  max_allocated_storage = var.db_storage.max_allocated
 
   # Allow connections from aws resources in the same VPC, such as ECS, EC2 and bastion.
   publicly_accessible    = false
