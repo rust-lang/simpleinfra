@@ -31,9 +31,12 @@ inputs = {
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   web_count                 = 2
   watcher_config = {
-    only_existing_crates    = false
-    max_queued_rebuilds     = 100
-    max_queued_old_rebuilds = 1000
+    only_existing_crates = false
+    # TODO: enable automatic rebuilds after the switchover, with the values from legacy:
+    # max_queued_rebuilds     = 100
+    # max_queued_old_rebuilds = 1000
+    max_queued_rebuilds     = 0
+    max_queued_old_rebuilds = 0
   }
   builder_count = 2
   builder_config = {
