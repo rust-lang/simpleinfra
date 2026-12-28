@@ -1,6 +1,4 @@
-# Production docs.rs is still managed by `terraform/docs-rs`, which duplicates
-# this configuration and builds the same `compute/` package. Resource addresses
-# match it, so its state could later be moved here 1:1.
+# Used by staging and by production docs.rs (`accounts/docs-rs-prod/docs-rs-fastly`).
 
 locals {
   # Resource link names the WASM code opens; must match `compute/src/main.rs`.
@@ -137,6 +135,7 @@ resource "fastly_secretstore" "docs_rs" {
 
 module "fastly_tls_subscription_globalsign_docs_rs" {
   source = "../fastly-tls-subscription"
+  count  = var.zone_id == null ? 0 : 1
 
   certificate_authority = "globalsign"
   aws_route53_zone_id   = var.zone_id
@@ -146,18 +145,24 @@ module "fastly_tls_subscription_globalsign_docs_rs" {
   depends_on = [fastly_service_compute.docs_rs]
 }
 
+moved {
+  from = module.fastly_tls_subscription_globalsign_docs_rs
+  to   = module.fastly_tls_subscription_globalsign_docs_rs[0]
+}
+
 data "fastly_tls_configuration" "docs_rs_tls" {
-  id = module.fastly_tls_subscription_globalsign_docs_rs.tls_configuration_id
+  count = var.zone_id == null ? 0 : 1
+  id    = module.fastly_tls_subscription_globalsign_docs_rs[0].tls_configuration_id
 }
 
 resource "aws_route53_record" "webapp_apex" {
-  for_each = toset(["AAAA", "A"])
+  for_each = var.zone_id == null ? toset([]) : toset(["AAAA", "A"])
   zone_id  = var.zone_id
   name     = var.domain
   type     = each.value
   ttl      = 60
 
-  records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls.dns_records : dns_record.record_value if dns_record.record_type == each.value]
+  records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls[0].dns_records : dns_record.record_value if dns_record.record_type == each.value]
 }
 
 # Explicit records in the zone take precedence over the wildcard, and hide the
@@ -165,11 +170,11 @@ resource "aws_route53_record" "webapp_apex" {
 # `ecs.<domain>` unreachable for a crate called `ecs`. Fine for test envs; a
 # production zone must not hold any other records next to the wildcard.
 resource "aws_route53_record" "webapp_wildcard" {
-  for_each = var.crate_subdomains ? toset(["AAAA", "A"]) : toset([])
+  for_each = var.crate_subdomains && var.zone_id != null ? toset(["AAAA", "A"]) : toset([])
   zone_id  = var.zone_id
   name     = "*.${var.domain}"
   type     = each.value
   ttl      = 60
 
-  records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls.dns_records : dns_record.record_value if dns_record.record_type == each.value]
+  records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls[0].dns_records : dns_record.record_value if dns_record.record_type == each.value]
 }
