@@ -15,7 +15,9 @@ module "watcher" {
     DOCSRS_MIN_POOL_IDLE                  = var.db_pool.watcher.min_idle
     DOCSRS_MAX_POOL_SIZE                  = var.db_pool.watcher.max_size
     DOCSRS_DELAY_BETWEEN_REGISTRY_FETCHES = "30s"
-    DOCSRS_ONLY_EXISTING_CRATES           = true
+    DOCSRS_ONLY_EXISTING_CRATES           = var.watcher_config.only_existing_crates
+    DOCSRS_MAX_QUEUED_REBUILDS            = var.watcher_config.max_queued_rebuilds
+    DOCSRS_MAX_QUEUED_OLD_REBUILDS        = var.watcher_config.max_queued_old_rebuilds
   })
   computed_secrets = merge(local.common_computed_secrets, {
     DOCSRS_GITHUB_ACCESSTOKEN = local.github_token_arn

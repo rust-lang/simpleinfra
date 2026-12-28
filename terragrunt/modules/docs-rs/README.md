@@ -122,7 +122,8 @@ does not prevent someone from manually launching an additional standalone task.
 
 The task runs `docs_rs_watcher start`, sharing the database and storage settings
 with the other containers. It uses its own database pool (maximum 10 connections),
-checks the registry every 30 seconds, and limits queued rebuilds to 200. Its
+and checks the registry every 30 seconds. `watcher_config` sets the limits for
+queued rebuilds and whether only crates already in the database are watched. Its
 registry index is stored under `/tmp` on ephemeral task storage and is fetched
 again after task replacement. Application logs go directly to Datadog in both
 environments, with `service:docs-rs-registry-watcher`.
