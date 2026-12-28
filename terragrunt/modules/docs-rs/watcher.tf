@@ -18,6 +18,7 @@ module "watcher" {
     DOCSRS_ONLY_EXISTING_CRATES           = var.watcher_config.only_existing_crates
     DOCSRS_MAX_QUEUED_REBUILDS            = var.watcher_config.max_queued_rebuilds
     DOCSRS_MAX_QUEUED_OLD_REBUILDS        = var.watcher_config.max_queued_old_rebuilds
+    DOCSRS_STATISTICS_STATEMENT_TIMEOUT   = "30s"
   })
   computed_secrets = merge(local.common_computed_secrets, {
     DOCSRS_GITHUB_ACCESSTOKEN = local.github_token_arn
