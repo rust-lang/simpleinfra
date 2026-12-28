@@ -11,7 +11,8 @@ the `docs.rs` zone is in the legacy account, so its TLS subscription and DNS
 records stay in `terraform/docs-rs/fastly.tf`. Its origin is still the
 legacy EC2 host.
 
-The production resources were created by `terraform/docs-rs`. The unit adopts them with `import` blocks, and
+The production resources were created by `terraform/docs-rs` and the NGWAF
+rules in the Signal Sciences UI. The unit adopts them with `import` blocks, and
 `terraform/docs-rs/fastly-removed.tf` drops them from the legacy state. Apply
 the unit first, then `terraform/docs-rs`, then delete both one-off files.
 

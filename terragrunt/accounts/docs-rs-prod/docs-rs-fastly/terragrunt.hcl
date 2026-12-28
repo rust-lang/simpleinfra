@@ -41,8 +41,8 @@ inputs = {
   store_name_prefix = "docs_rs"
 }
 
-# One-off adoption of the resources created by terraform/docs-rs.
-# Remove this block once applied.
+# One-off adoption of the resources created by terraform/docs-rs and the
+# NGWAF config created in the UI. Remove this block once applied.
 generate "imports" {
   path      = "imports.tf"
   if_exists = "overwrite"
@@ -67,6 +67,50 @@ generate "imports" {
     import {
       to = fastly_ngwaf_workspace.webapp
       id = "${local.ngwaf_workspace_id}"
+    }
+
+    # IDs below are from the Signal Sciences export of the same workspace.
+    import {
+      to = fastly_ngwaf_workspace_signal.rate_limit
+      id = "${local.ngwaf_workspace_id}/s6N6HFz7Uo01lMNgkUttig"
+    }
+    import {
+      to = fastly_ngwaf_workspace_signal.rate_limit_all_pages
+      id = "${local.ngwaf_workspace_id}/eONVXZw48TYWrvnae5t2DL"
+    }
+    import {
+      to = fastly_ngwaf_workspace_signal.rate_limit_cratesio
+      id = "${local.ngwaf_workspace_id}/5zS10I3jIluobZgr3JcwnM"
+    }
+    import {
+      to = fastly_ngwaf_workspace_rule.block_reliable_signals
+      id = "${local.ngwaf_workspace_id}/6a8456b7362b927b27fa99de"
+    }
+    import {
+      to = fastly_ngwaf_workspace_rule.exclude_privatefile_source_browser
+      id = "${local.ngwaf_workspace_id}/6a8468fa9d6d41f696b70fe8"
+    }
+    import {
+      to = fastly_ngwaf_workspace_rule.block_verified_bots_release_search
+      id = "${local.ngwaf_workspace_id}/6ae08fcdcc120ad28c377a55"
+    }
+    import {
+      to = fastly_ngwaf_workspace_rule.rate_limit
+      id = "${local.ngwaf_workspace_id}/6a8459e80bdbddb028dbfb6f"
+    }
+    import {
+      to = fastly_ngwaf_workspace_rule.rate_limit_all_pages
+      id = "${local.ngwaf_workspace_id}/6ab545707a624d34b8553c5e"
+    }
+    import {
+      to = fastly_ngwaf_workspace_rule.rate_limit_cratesio
+      id = "${local.ngwaf_workspace_id}/6adb5b9e9db3219bbb7d5c0e"
+    }
+
+    import {
+      for_each = toset(["CVE-2021-44228", "CVE-2025-55182", "CVE-2025-55183", "CVE-2025-55184", "CVE-2026-42945"])
+      to       = fastly_ngwaf_virtual_patches.patches[each.key]
+      id       = "${local.ngwaf_workspace_id}/${each.key}"
     }
   EOF
 }
