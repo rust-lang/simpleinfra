@@ -81,6 +81,13 @@ variable "db_pool" {
   }
 }
 
+variable "build_queue_graph_urls" {
+  description = "URLs of the graphs shown on the docs.rs build queue page."
+  type        = list(string)
+  default     = []
+  nullable    = false
+}
+
 variable "github_environment" {
   type        = string
   description = "The GitHub deployment environment used for GitHub Actions OIDC."
