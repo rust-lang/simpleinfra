@@ -55,7 +55,7 @@ locals {
     "syphar" = {
       login    = "denis@cornehl.org"
       name     = "Denis Cornehl"
-      role     = "user"
+      role     = "engineer"
       services = local.docs_rs_service_ids
     }
     "tobias" = {
