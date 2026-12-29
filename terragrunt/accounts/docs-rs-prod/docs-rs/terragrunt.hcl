@@ -37,7 +37,10 @@ inputs = {
     # Revisit after longer load tests.
     cpu                     = 8192
     memory                  = 16384
-    archive_index_cache_gib = 170 # Fargate maximum: 200 GiB task storage minus 30 GiB headroom.
+    archive_index_cache_gib = 270 # 300 GiB volume minus 30 GiB headroom.
+    # Current legacy EBS performance. Cold starts were limited by the Fargate task storage,
+    # which only does ~3000 IOPS and ~250 MiB/s.
+    prefix_volume = { iops = 8000, throughput = 1000 }
   }
   # Until the switch from the legacy infra, don't run the services that write to the
   # database and storage.

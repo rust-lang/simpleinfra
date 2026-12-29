@@ -56,11 +56,15 @@ variable "web_count" {
 }
 
 variable "web_config" {
-  description = "Size of each web task. CPU units and memory (MiB) must be a valid Fargate combination and include the Datadog sidecars, which take 256 CPU units and 1024 MiB. The archive index cache (GiB) can be at most 170, as Fargate limits task storage to 200 GiB."
+  description = "Size of each web task. CPU units and memory (MiB) must be a valid Fargate combination and include the Datadog sidecars, which take 256 CPU units and 1024 MiB. The archive index cache (GiB) is on the gp3 volume for DOCSRS_PREFIX, 30 GiB larger than the cache, with the given IOPS and throughput (MiB/s)."
   type = object({
     cpu                     = number
     memory                  = number
     archive_index_cache_gib = number
+    prefix_volume = object({
+      iops       = number
+      throughput = number
+    })
   })
   nullable = false
 }

@@ -9,6 +9,7 @@ module "ecs_task" {
   cpu                  = var.cpu
   memory               = var.memory
   ephemeral_storage_gb = var.ephemeral_storage_gb
+  ebs_volume           = var.ebs_volume
   datadog              = var.datadog
 
   container_name        = local.container_name
@@ -41,6 +42,7 @@ module "ecs_service" {
   name        = var.name
   task_arn    = module.ecs_task.task_arn
   tasks_count = var.tasks_count
+  ebs_volume  = var.ebs_volume
 
   http_container = local.container_name
   http_port      = 80

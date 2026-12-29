@@ -46,6 +46,18 @@ variable "ephemeral_storage_gb" {
   default = 21
 }
 
+variable "ebs_volume" {
+  type = object({
+    name       = optional(string, "ebs")
+    mount_path = string
+    size_gib   = number
+    iops       = number
+    throughput = number
+  })
+  default     = null
+  description = "gp3 volume (throughput in MiB/s) mounted in the application container. Every task gets a new, empty one, deleted when the task stops."
+}
+
 variable "expose_http" {
   type = object({
     container_port = number

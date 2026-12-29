@@ -18,8 +18,16 @@ module "web" {
   tasks_count      = var.web_count
   platform_version = "1.4.0"
 
-  # 30 GiB on top of the cache for the image and other files.
-  ephemeral_storage_gb = var.web_config.archive_index_cache_gib + 30
+  # For the image; DOCSRS_PREFIX has its own volume.
+  ephemeral_storage_gb = 30
+
+  ebs_volume = {
+    mount_path = local.common_environment.DOCSRS_PREFIX
+    # Headroom for running downloads, temporary files and file system overhead.
+    size_gib   = var.web_config.archive_index_cache_gib + 30
+    iops       = var.web_config.prefix_volume.iops
+    throughput = var.web_config.prefix_volume.throughput
+  }
 
   # The image defaults to port 3000; the ECS service and ALB target port 80.
   command = ["0.0.0.0:80"]

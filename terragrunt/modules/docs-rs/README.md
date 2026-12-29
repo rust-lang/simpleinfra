@@ -61,9 +61,14 @@ number of tasks; each task gets its own cache and database pool, sized by
 `db_pool.web`. No web autoscaling target or policy is configured.
 
 `web_config` sets the size of each task: `cpu` and `memory` for the whole task
-including sidecars, and `archive_index_cache_gib`. Task storage is the cache size
-plus 30 GiB, and docs.rs gets one render thread per full vCPU. CPU and memory
-must be a [valid Fargate combination][fargate-sizes].
+including sidecars, and the archive index cache. docs.rs gets one render thread
+per full vCPU. CPU and memory must be a [valid Fargate combination][fargate-sizes].
+
+`DOCSRS_PREFIX` (`/tmp`), which contains the cache and temporary files, is on an
+EBS volume, sized `archive_index_cache_gib` plus 30 GiB, because Fargate task
+storage only does about 3,000 IOPS and 250 MiB/s. `prefix_volume` sets its IOPS
+and throughput. ECS creates an empty volume for each task and deletes it when the
+task stops, so every new task starts with a cold cache.
 
 ## Shared error reporting
 

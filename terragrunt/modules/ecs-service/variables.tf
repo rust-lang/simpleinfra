@@ -91,3 +91,14 @@ variable "deregistration_delay_s" {
   default     = 30
   description = "How long the ALB lets in-flight requests finish on a deregistering task"
 }
+
+variable "ebs_volume" {
+  type = object({
+    name       = string
+    size_gib   = number
+    iops       = number
+    throughput = number
+  })
+  default     = null
+  description = "gp3 volume (throughput in MiB/s) created empty for each task and deleted with it. The task definition has to mount a volume with this name."
+}

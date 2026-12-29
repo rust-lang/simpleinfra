@@ -38,6 +38,7 @@ inputs = {
     cpu                     = 1024
     memory                  = 2048
     archive_index_cache_gib = 10
+    prefix_volume           = { iops = 3000, throughput = 125 } # gp3 baseline, no extra cost.
   }
   builder_count = 2
   builder_config = {

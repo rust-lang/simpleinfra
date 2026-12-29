@@ -42,6 +42,7 @@ module "datadog_ecs_fargate_task" {
   requires_compatibilities = ["FARGATE"]
   ephemeral_storage        = { size_in_gib = var.ephemeral_storage_gb }
   container_definitions    = jsonencode([local.app_container])
+  volumes                  = [for v in var.ebs_volume[*] : { name = v.name, configure_at_launch = true }]
   pid_mode                 = null
 
   # Keep application permissions and SSM access in this wrapper. Upstream's
