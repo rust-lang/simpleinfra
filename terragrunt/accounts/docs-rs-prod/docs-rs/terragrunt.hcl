@@ -67,9 +67,9 @@ inputs = {
     log_lock_waits             = "1"
   }
   db_pool = {
-    # Per task. A cold start at 1.8k requests/s used all 50; RDS stays far from its ~900:
-    # 3 web x 100 + watcher 10 + 6 builders x 4 + admin 10 = 344.
-    web     = { min_idle = 20, max_size = 100 }
+    # Per task. Cold starts at ~1k requests/s opened all 50, then 88 of 100; RDS stays below
+    # its ~900: 3 web x 150 + watcher 10 + 6 builders x 4 + admin 10 = 494.
+    web     = { min_idle = 20, max_size = 150 }
     watcher = { min_idle = 1, max_size = 10 }
     builder = { min_idle = 1, max_size = 4 }
   }
