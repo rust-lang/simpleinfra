@@ -26,7 +26,8 @@ module "web" {
 
   environment = merge(local.common_environment, {
     DOCSRS_ARCHIVE_INDEX_CACHE_EVICTION_POLICY = "lru"
-    DOCSRS_ARCHIVE_INDEX_THREADS               = "128"
+    # A cold start at 300% load had fast medians but p95 up to 50s with idle CPU and DB; test whether downloads queue here.
+    DOCSRS_ARCHIVE_INDEX_THREADS = "256"
 
     DOCSRS_ARCHIVE_INDEX_CACHE_MAX_SIZE = "${var.web_config.archive_index_cache_gib}GiB"
 
