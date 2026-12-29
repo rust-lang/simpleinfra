@@ -128,3 +128,9 @@ variable "deregistration_delay_s" {
   default     = 30
   description = "How long the ALB lets in-flight requests finish on a deregistering task"
 }
+
+variable "deployment_maximum_percent" {
+  type        = number
+  default     = 200
+  description = "Upper limit of running tasks during a deployment, as a percentage of tasks_count"
+}

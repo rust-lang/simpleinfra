@@ -59,6 +59,11 @@ module "web" {
   # Let in-flight requests run to their timeout while a task drains.
   deregistration_delay_s = var.request_timeout_s + 10
 
+  # Replace tasks one by one: new tasks have a cold archive index cache, and
+  # starting all of them at once overloads the database and S3. ECS rounds down,
+  # so 150 allows one extra task for a web_count of 2 or 3; lower it for more.
+  deployment_maximum_percent = 150
+
   expose_http = {
     container_port = 80
     prometheus     = null
