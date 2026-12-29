@@ -31,6 +31,12 @@ variable "cluster_config" {
   description = "The configuration for the cluster this is running in"
 }
 
+variable "disallow_search_engines" {
+  description = "Whether the web server tells search engines not to index this instance."
+  type        = bool
+  nullable    = false
+}
+
 variable "web_count" {
   description = "Fixed desired number of web service tasks."
   type        = number

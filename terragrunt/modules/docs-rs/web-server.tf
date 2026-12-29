@@ -34,6 +34,8 @@ module "web" {
     DOCSRS_REPORT_REQUEST_TIMEOUTS       = "true"
     CACHE_CONTROL_STALE_WHILE_REVALIDATE = "1d"
 
+    DOCSRS_DISALLOW_SEARCH_ENGINES = tostring(var.disallow_search_engines)
+
     # No CDN invalidation worker is configured for this web deployment.
     DOCSRS_CACHE_INVALIDATEABLE_RESPONSES = "false"
 

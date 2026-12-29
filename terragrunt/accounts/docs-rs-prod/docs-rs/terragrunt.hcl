@@ -29,6 +29,7 @@ inputs = {
   sentry_traces_sample_rate = 0.001
   domain                    = "docs-rs-prod.rust-lang.net"
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
+  disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
   web_count                 = 2
   builder_count             = 2
   builder_config = {
