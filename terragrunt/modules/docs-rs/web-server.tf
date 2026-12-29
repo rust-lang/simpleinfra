@@ -69,8 +69,8 @@ module "web" {
 
   # Replace tasks one by one: new tasks have a cold archive index cache, and
   # starting all of them at once overloads the database and S3. ECS rounds down,
-  # so 150 allows one extra task for a web_count of 2 or 3; lower it for more.
-  deployment_maximum_percent = 150
+  # so this allows exactly one extra task.
+  deployment_maximum_percent = 100 + ceil(100 / max(1, var.web_count))
 
   expose_http = {
     container_port = 80
