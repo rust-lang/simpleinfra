@@ -24,7 +24,6 @@ module "web" {
   command = ["0.0.0.0:80"]
 
   environment = merge(local.common_environment, {
-    DOCSRS_AWS_SDK_MAX_RETRIES                 = "10"
     DOCSRS_ARCHIVE_INDEX_CACHE_EVICTION_POLICY = "lru"
 
     # Leave space for the image and other files on the 40 GiB task disk.

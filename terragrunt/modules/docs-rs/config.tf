@@ -13,15 +13,16 @@ locals {
   # Shared defaults for docs.rs containers. Tasks can merge in their own
   # environment settings or override these defaults as needed.
   common_environment = {
-    DOCSRS_PREFIX             = "/tmp"
-    DOCSRS_STORAGE_BACKEND    = "s3"
-    DOCSRS_S3_BUCKET          = aws_s3_bucket.storage.id
-    S3_REGION                 = aws_s3_bucket.storage.region
-    DOCSRS_LOG                = "info"
-    DOCSRS_LOG_FORMAT         = "json"
-    RUST_BACKTRACE            = "1"
-    SENTRY_ENVIRONMENT        = var.sentry_environment
-    SENTRY_TRACES_SAMPLE_RATE = tostring(var.sentry_traces_sample_rate)
+    DOCSRS_PREFIX              = "/tmp"
+    DOCSRS_STORAGE_BACKEND     = "s3"
+    DOCSRS_S3_BUCKET           = aws_s3_bucket.storage.id
+    S3_REGION                  = aws_s3_bucket.storage.region
+    DOCSRS_AWS_SDK_MAX_RETRIES = "10"
+    DOCSRS_LOG                 = "info"
+    DOCSRS_LOG_FORMAT          = "json"
+    RUST_BACKTRACE             = "1"
+    SENTRY_ENVIRONMENT         = var.sentry_environment
+    SENTRY_TRACES_SAMPLE_RATE  = tostring(var.sentry_traces_sample_rate)
   }
 
   common_computed_secrets = {

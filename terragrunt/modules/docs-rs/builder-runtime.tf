@@ -17,7 +17,6 @@ locals {
     DOCSRS_MIN_POOL_IDLE                             = var.db_pool.builder.min_idle
     DOCSRS_MAX_POOL_SIZE                             = var.db_pool.builder.max_size
     DOCSRS_LOG_BUILD_LOGS                            = false
-    DOCSRS_AWS_SDK_MAX_RETRIES                       = 10
     DOCSRS_INCLUDE_DEFAULT_TARGETS                   = false
     DOCSRS_BUILD_CPU_LIMIT                           = var.builder_config.build_cpu_limit
     DOCSRS_BUILD_DEFAULT_MEMORY_LIMIT                = var.builder_config.build_memory_limit
