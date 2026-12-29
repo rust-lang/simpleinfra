@@ -39,6 +39,11 @@ inputs = {
     build_cpu_limit    = 3
     build_memory_limit = "6GiB"
   }
+  # Public Datadog embeds, shown on the build queue page.
+  build_queue_graph_urls = [
+    "https://app.datadoghq.com/graph/embed?token=5f4c9f31345a5281371b2082c37f462a8fe442ba05992773614b728b500adedb&height=200&width=400&legend=true",
+    "https://app.datadoghq.com/graph/embed?token=73a2e8ec4ab93e1b6381b0c6b55b3e8ea7822488c5f7e36346cf80ed9ac6b29b&height=200&width=400&legend=true",
+  ]
   db_instance_class = "db.t4g.small" # 2 vCPUs. 2 GiB RAM. max_connections < ~225 (RDS default: RAM/9531392).
   db_pool = {
     web     = { min_idle = 1, max_size = 10 }

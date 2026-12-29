@@ -41,6 +41,11 @@ inputs = {
     volume_iops       = 8000
     volume_throughput = 1000
   }
+  # Public Datadog embeds, shown on the build queue page.
+  build_queue_graph_urls = [
+    "https://app.datadoghq.com/graph/embed?token=b103958b5cd3f64c194ba2ebb052e8d38006bcb75a812a33ebd56b9dac8afe1a&height=200&width=400&legend=true",
+    "https://app.datadoghq.com/graph/embed?token=cb20cc3307f0a851a8db0d1ab42268569f46285070a961ed2d59cc3aa1b21c1d&height=200&width=400&legend=true",
+  ]
   db_instance_class = "db.m6i.large" # 2 vCPUs. 8 GiB RAM. max_connections < ~900 (RDS default: RAM/9531392).
   db_pool = {
     web     = { min_idle = 1, max_size = 10 }

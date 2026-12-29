@@ -38,6 +38,8 @@ module "web" {
     # No CDN invalidation worker is configured for this web deployment.
     DOCSRS_CACHE_INVALIDATEABLE_RESPONSES = "false"
 
+    DOCSRS_BUILD_QUEUE_GRAPH_URLS = join(" ", var.build_queue_graph_urls)
+
     # Size concurrency for the 0.25 vCPU web task, rather than the legacy daemon.
     DOCSRS_RENDER_THREADS = "1"
     DOCSRS_MIN_POOL_IDLE  = tostring(var.db_pool.web.min_idle)
