@@ -48,6 +48,9 @@ module "web" {
   # Let in-flight requests run to their timeout while a task drains.
   deregistration_delay_s = var.request_timeout_s + 10
 
+  # New tasks start with an empty archive index cache; let it warm up gradually.
+  linear_deployment = var.web_deployment
+
   expose_http = {
     container_port = 80
     prometheus     = null

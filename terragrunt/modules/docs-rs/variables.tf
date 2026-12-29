@@ -158,3 +158,13 @@ variable "request_timeout_s" {
     error_message = "The cluster ALB idle timeout must be longer than request_timeout_s, or slow requests get a 504 from the ALB."
   }
 }
+
+variable "web_deployment" {
+  type = object({
+    step_percent           = number
+    step_bake_time_minutes = number
+    bake_time_minutes      = number
+  })
+  nullable    = false
+  description = "Linear deployment of the web service: shift traffic to new tasks by step_percent every step_bake_time_minutes, then keep the old tasks for bake_time_minutes."
+}

@@ -31,7 +31,12 @@ inputs = {
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
   web_count                 = 2
-  builder_count             = 2
+  web_deployment = {
+    step_percent           = 25
+    step_bake_time_minutes = 1
+    bake_time_minutes      = 1
+  }
+  builder_count = 2
   builder_config = {
     # Each host: 4 vCPU, 8 GiB RAM, with a 6 GiB build limit.
     instance_type      = "c8i.xlarge"

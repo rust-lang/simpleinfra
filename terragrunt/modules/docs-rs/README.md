@@ -61,6 +61,23 @@ Set `web_count` in each environment's Terragrunt inputs to change the desired
 number of tasks; each task gets its own cache and database pool (up to ten
 connections). No web autoscaling target or policy is configured.
 
+### Web deployments
+
+Web deployments use ECS's [linear strategy], because new tasks start with an empty
+archive-index cache. ECS starts a full set of new tasks, then moves traffic to them
+in steps. `web_deployment` sets the step size, the wait between steps, and how long
+the old tasks stay around afterwards for a rollback. Task count and database
+connections double during that time.
+
+ECS owns the target group weights on the ALB listener rule, and the live target
+group alternates with each deployment. Terraform ignores the weights.
+
+To shift all traffic at once, for example for an urgent fix, set `step_percent` to
+100. Don't go back to a rolling deployment by just unsetting `linear_deployment`:
+Terraform would remove the alternate target group, which may be the live one.
+
+[linear strategy]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-linear.html
+
 ## Shared error reporting
 
 All workloads receive `SENTRY_DSN` from the account-local SecureString parameter

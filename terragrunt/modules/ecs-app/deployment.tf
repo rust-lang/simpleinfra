@@ -54,5 +54,7 @@ module "ecs_service" {
 
   health_check_grace_period_seconds = var.expose_http.health_check_grace_period_seconds
 
+  linear_deployment = var.linear_deployment
+
   additional_security_group_ids = var.additional_security_group_ids
 }
