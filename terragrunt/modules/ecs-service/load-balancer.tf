@@ -21,7 +21,8 @@ resource "aws_lb_target_group" "service" {
   port     = var.http_port
   protocol = "HTTP"
 
-  deregistration_delay = var.deregistration_delay_s
+  deregistration_delay          = var.deregistration_delay_s
+  load_balancing_algorithm_type = var.load_balancing_algorithm
 
   health_check {
     enabled             = true

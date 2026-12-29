@@ -67,6 +67,10 @@ module "web" {
   # Let in-flight requests run to their timeout while a task drains.
   deregistration_delay_s = var.request_timeout_s + 10
 
+  # New tasks are slow until their archive index cache is warm. Send them fewer
+  # requests while others respond faster.
+  load_balancing_algorithm = "least_outstanding_requests"
+
   # Replace tasks one by one: new tasks have a cold archive index cache, and
   # starting all of them at once overloads the database and S3. ECS rounds down,
   # so this allows exactly one extra task.

@@ -92,6 +92,12 @@ variable "deregistration_delay_s" {
   description = "How long the ALB lets in-flight requests finish on a deregistering task"
 }
 
+variable "load_balancing_algorithm" {
+  type        = string
+  default     = "round_robin"
+  description = "How the ALB distributes requests: round_robin, least_outstanding_requests or weighted_random"
+}
+
 variable "ebs_volume" {
   type = object({
     name       = string

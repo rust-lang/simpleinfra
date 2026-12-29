@@ -54,6 +54,8 @@ module "ecs_service" {
   health_check_timeout   = var.expose_http.health_check_timeout
   deregistration_delay_s = var.deregistration_delay_s
 
+  load_balancing_algorithm = var.load_balancing_algorithm
+
   health_check_grace_period_seconds = var.expose_http.health_check_grace_period_seconds
 
   deployment_maximum_percent = var.deployment_maximum_percent
