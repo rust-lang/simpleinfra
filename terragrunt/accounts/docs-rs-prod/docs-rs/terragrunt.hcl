@@ -30,7 +30,9 @@ inputs = {
   domain                    = "docs-rs-prod.rust-lang.net"
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
-  web_count                 = 5
+  # ~40% CPU at 3,300 requests/s in load tests. We might go down to 4 after the
+  # migration, if CPU usage with real traffic allows it.
+  web_count = 5
   web_config = {
     # Task totals: 8 vCPU, 16 GiB RAM. The app gets 15 GiB, the rest is for Datadog.
     # First load test: ~10 ms CPU per request, so a normal peak hour (1,400/s) needs ~14 cores.
