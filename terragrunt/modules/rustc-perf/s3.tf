@@ -1,7 +1,7 @@
 module "static_website" {
-  source = "../shared/modules/static-website"
+  source = "../static-website"
   providers = {
-    aws = aws.east1
+    aws = aws.us-east-1
   }
 
   domain_name            = "perf-data.rust-lang.org"
