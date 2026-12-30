@@ -24,6 +24,9 @@ locals {
   datadog_app_settings = merge([for config in var.datadog[*] : {
     cpu    = var.cpu - 2 * local.datadog_container_cpu
     memory = var.memory - local.datadog_agent_memory - local.datadog_log_router_memory
+    # ECS stops containers in reverse order: keep the Agent up for the final
+    # OTLP flush. START, not HEALTHY, so a broken Agent can't block the app.
+    dependsOn = [{ containerName = "datadog-agent", condition = "START" }]
   }]...)
 }
 
