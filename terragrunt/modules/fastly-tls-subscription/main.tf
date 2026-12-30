@@ -11,7 +11,8 @@ resource "aws_route53_record" "tls_validation" {
     #   - The 'key' is the domain name we've configured (e.g. fastly-static.crates.io)
     #   - The 'value' is a specific 'challenge' object whose record_name matches the domain
     #     (e.g. record_name is _acme-challenge.fastly-static.crates.io).
-    for domain in fastly_tls_subscription.subscription.domains :
+    # A wildcard shares the challenge of its parent (`*.example.com` -> `_acme-challenge.example.com`).
+    for domain in distinct([for d in fastly_tls_subscription.subscription.domains : trimprefix(d, "*.")]) :
     # `element()` returns the first object in the list which should be the relevant 'challenge' object we need
     domain => element([
       for obj in fastly_tls_subscription.subscription.managed_dns_challenges :

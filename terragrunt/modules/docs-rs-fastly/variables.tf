@@ -38,6 +38,13 @@ variable "shield_pop" {
   description = "Fastly shield POP code; null disables origin shielding."
 }
 
+variable "crate_subdomains" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = "Also serve `*.<domain>` (Fastly domain, TLS and DNS), for crate subdomains. Pair with `apex_domain` in the `docs-rs` module."
+}
+
 variable "hsts_max_age" {
   type        = number
   default     = 31557600

@@ -44,6 +44,9 @@ module "web" {
     DOCSRS_RENDER_THREADS = "1"
     DOCSRS_MIN_POOL_IDLE  = tostring(var.db_pool.web.min_idle)
     DOCSRS_MAX_POOL_SIZE  = tostring(var.db_pool.web.max_size)
+    }, var.apex_domain == null ? {} : {
+    # Enables crate subdomains (`<crate>.<apex>`); absolute links are built from it.
+    DOCSRS_APEX_URL = "https://${var.apex_domain}"
   })
 
   computed_secrets = local.common_computed_secrets

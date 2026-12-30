@@ -74,6 +74,14 @@ resource "fastly_service_compute" "docs_rs" {
     name = var.domain
   }
 
+  # crate subdomains (`<crate>.<domain>`), only served when the web server has `DOCSRS_APEX_URL` set.
+  dynamic "domain" {
+    for_each = var.crate_subdomains ? ["*.${var.domain}"] : []
+    content {
+      name = domain.value
+    }
+  }
+
   backend {
     name = "docs_rs_origin"
 
@@ -133,9 +141,7 @@ module "fastly_tls_subscription_globalsign_docs_rs" {
   certificate_authority = "globalsign"
   aws_route53_zone_id   = var.zone_id
 
-  domains = [
-    var.domain,
-  ]
+  domains = concat([var.domain], var.crate_subdomains ? ["*.${var.domain}"] : [])
 
   depends_on = [fastly_service_compute.docs_rs]
 }
@@ -148,6 +154,20 @@ resource "aws_route53_record" "webapp_apex" {
   for_each = toset(["AAAA", "A"])
   zone_id  = var.zone_id
   name     = var.domain
+  type     = each.value
+  ttl      = 60
+
+  records = [for dns_record in data.fastly_tls_configuration.docs_rs_tls.dns_records : dns_record.record_value if dns_record.record_type == each.value]
+}
+
+# Explicit records in the zone take precedence over the wildcard, and hide the
+# crate subdomain of the same name: on staging, the ALB's `ecs.` record makes
+# `ecs.<domain>` unreachable for a crate called `ecs`. Fine for test envs; a
+# production zone must not hold any other records next to the wildcard.
+resource "aws_route53_record" "webapp_wildcard" {
+  for_each = var.crate_subdomains ? toset(["AAAA", "A"]) : toset([])
+  zone_id  = var.zone_id
+  name     = "*.${var.domain}"
   type     = each.value
   ttl      = 60
 

@@ -37,6 +37,13 @@ variable "disallow_search_engines" {
   nullable    = false
 }
 
+variable "apex_domain" {
+  type        = string
+  default     = null
+  nullable    = true
+  description = "Public domain of the docs.rs apex (e.g. `docs.rs`); enables crate subdomains below it. Needs `crate_subdomains` in `docs-rs-fastly`."
+}
+
 variable "web_count" {
   description = "Fixed desired number of web service tasks."
   type        = number
