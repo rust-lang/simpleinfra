@@ -46,6 +46,11 @@ inputs = {
     "https://app.datadoghq.com/graph/embed?token=73a2e8ec4ab93e1b6381b0c6b55b3e8ea7822488c5f7e36346cf80ed9ac6b29b&height=200&width=400&legend=true",
   ]
   db_instance_class = "db.t4g.small" # 2 vCPUs. 2 GiB RAM. max_connections < ~225 (RDS default: RAM/9531392).
+  db_storage        = { allocated = 20, max_allocated = 100 }
+  db_parameters = {
+    log_min_duration_statement = "1000" # ms
+    log_lock_waits             = "1"
+  }
   db_pool = {
     web     = { min_idle = 1, max_size = 10 }
     watcher = { min_idle = 1, max_size = 10 }

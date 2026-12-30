@@ -50,7 +50,14 @@ inputs = {
     "https://app.datadoghq.com/graph/embed?token=b103958b5cd3f64c194ba2ebb052e8d38006bcb75a812a33ebd56b9dac8afe1a&height=200&width=400&legend=true",
     "https://app.datadoghq.com/graph/embed?token=cb20cc3307f0a851a8db0d1ab42268569f46285070a961ed2d59cc3aa1b21c1d&height=200&width=400&legend=true",
   ]
-  db_instance_class = "db.m6i.large" # 2 vCPUs. 8 GiB RAM. max_connections < ~900 (RDS default: RAM/9531392).
+  db_instance_class = "db.r8g.xlarge" # 4 vCPUs. 32 GiB RAM, fits the whole database. max_connections < ~3600 (RDS default: RAM/9531392).
+  db_storage        = { allocated = 100, max_allocated = 200 }
+  db_parameters = {
+    max_wal_size               = "8192"  # MB, like legacy
+    work_mem                   = "16384" # kB, to reduce the temporary files seen on legacy
+    log_min_duration_statement = "1000"  # ms
+    log_lock_waits             = "1"
+  }
   db_pool = {
     web     = { min_idle = 1, max_size = 10 }
     watcher = { min_idle = 1, max_size = 10 }

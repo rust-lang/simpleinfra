@@ -173,6 +173,22 @@ variable "db_instance_class" {
   description = "The RDS instance class for the docs-rs database"
 }
 
+variable "db_storage" {
+  type = object({
+    allocated     = number
+    max_allocated = number
+  })
+  nullable    = false
+  description = "Initial storage and autoscaling limit in GiB. RDS storage can't be shrunk."
+}
+
+variable "db_parameters" {
+  type        = map(string)
+  default     = {}
+  nullable    = false
+  description = "Dynamic Postgres parameters that differ from the RDS defaults."
+}
+
 variable "builder_image_version" {
   type        = string
   default     = "latest"
