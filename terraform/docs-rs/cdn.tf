@@ -1,7 +1,5 @@
 locals {
-  domain_name    = "docs.rs"
-  domain_is_apex = true
-  origin         = "docsrs.infra.rust-lang.org"
+  domain_name = "docs.rs"
 }
 
 module "certificate" {
@@ -14,11 +12,6 @@ module "certificate" {
   domains = [
     local.domain_name,
   ]
-}
-
-resource "random_password" "origin_auth" {
-  length  = 32
-  special = false
 }
 
 data "aws_route53_zone" "webapp" {

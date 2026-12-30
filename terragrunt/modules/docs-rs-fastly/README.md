@@ -6,13 +6,18 @@ Used by `accounts/docs-rs-staging/docs-rs-fastly` for
 `docs-rs-staging.rust-lang.net`, with the staging ALB
 (`ecs.docs-rs-staging.rust-lang.net`, HTTPS) as origin.
 
-Production `docs.rs` is still managed by [`terraform/docs-rs`](../../../terraform/docs-rs),
-which duplicates this Terraform configuration but builds the same `compute/`
-package. Keep both in sync. Resource addresses match, so the production state
-can later be moved here 1:1 (`terraform state mv` with `-state`/`-state-out`).
+Production `docs.rs` uses `accounts/docs-rs-prod/docs-rs-fastly`, with no `zone_id`:
+the `docs.rs` zone is in the legacy account, so its TLS subscription and DNS
+records stay in `terraform/docs-rs/fastly.tf`. Its origin is still the
+legacy EC2 host.
 
-`domain` must be the apex of the Route 53 zone `zone_id`; Fastly's anycast IPs
-are published there as `A`/`AAAA` records, for the apex and, with
+The production resources were created by `terraform/docs-rs` and the NGWAF
+rules in the Signal Sciences UI. The unit adopts them with `import` blocks, and
+`terraform/docs-rs/fastly-removed.tf` drops them from the legacy state. Apply
+the unit first, then `terraform/docs-rs`, then delete both one-off files.
+
+With `zone_id` set, `domain` must be the apex of that Route 53 zone; Fastly's
+anycast IPs are published there as `A`/`AAAA` records, for the apex and, with
 `crate_subdomains`, for `*.<domain>` (crate subdomains, see `apex_domain` in the
 `docs-rs` module).
 
