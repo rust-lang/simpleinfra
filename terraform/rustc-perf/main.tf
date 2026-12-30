@@ -8,6 +8,7 @@ module "ecr" {
 data "aws_ssm_parameter" "rustc_perf" {
   for_each = toset([
     "github-token",
+    "github-app-private-key",
     "webhook-secret",
     "collector-secret",
   ])
@@ -83,12 +84,24 @@ module "ecs_task" {
       {
         "name": "RUSTC_PERF_REPOSITORY",
         "value": "rust-lang/rust"
+      },
+      {
+        "name": "GITHUB_APP_ID",
+        "value": "5954911"
+      },
+      {
+        "name": "GITHUB_APP_INSTALLATION_ID",
+        "value": "TODO"
       }
     ],
     "secrets": [
       {
         "name": "GITHUB_API_TOKEN",
         "valueFrom": "${data.aws_ssm_parameter.rustc_perf["github-token"].arn}"
+      },
+      {
+        "name": "GITHUB_APP_PRIVATE_KEY",
+        "valueFrom": "${data.aws_ssm_parameter.rustc_perf["github-app-private-key"].arn}"
       },
       {
         "name": "GITHUB_WEBHOOK_SECRET",
