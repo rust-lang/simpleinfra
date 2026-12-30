@@ -41,12 +41,12 @@ resource "aws_iam_role_policy" "builder_startup" {
       {
         Effect = "Allow"
         Action = ["ssm:GetParameter"]
-        Resource = [
+        Resource = concat([
           aws_ssm_parameter.connection_url.arn,
           local.github_token_arn,
           data.aws_ssm_parameter.sentry_dsn.arn,
           data.aws_ssm_parameter.datadog.arn,
-        ]
+        ], values(local.fastly_computed_secrets))
       },
       {
         Effect   = "Allow"

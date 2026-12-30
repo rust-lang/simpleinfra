@@ -18,6 +18,15 @@ dependency "cluster" {
   config_path = "../ecs-cluster"
 }
 
+# Ordering only: docs-rs-fastly writes the SSM parameter
+# /docs-rs/fastly-service-sid-web that this unit reads.
+# On a fresh environment Fastly is therefore set up before this unit creates
+# the ALB listener rule for the origin host, so requests through Fastly get a
+# 404 from the ALB's default action until this unit is applied too.
+dependencies {
+  paths = ["../docs-rs-fastly"]
+}
+
 inputs = {
   request_timeout_s         = local.web.request_timeout_s
   zone_id                   = dependency.dns_zone.outputs.id
@@ -29,6 +38,7 @@ inputs = {
   sentry_traces_sample_rate = 0.001
   domain                    = "docs-rs-staging.rust-lang.net"
   apex_domain               = "docs-rs-staging.rust-lang.net"
+  fastly_purge_enabled      = true
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
   disallow_search_engines   = true

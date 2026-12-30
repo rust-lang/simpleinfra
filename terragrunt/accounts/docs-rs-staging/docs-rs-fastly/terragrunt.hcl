@@ -15,12 +15,6 @@ dependency "cluster" {
   config_path = "../ecs-cluster"
 }
 
-# Ordering only: the docs-rs listener rule that routes the origin host to
-# docs-rs-web has no output to depend on.
-dependencies {
-  paths = ["../docs-rs"]
-}
-
 inputs = {
   domain  = dependency.dns_zone.outputs.name
   zone_id = dependency.dns_zone.outputs.id

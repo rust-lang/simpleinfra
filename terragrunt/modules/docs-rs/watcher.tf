@@ -17,7 +17,7 @@ module "watcher" {
     DOCSRS_DELAY_BETWEEN_REGISTRY_FETCHES = "30s"
     DOCSRS_ONLY_EXISTING_CRATES           = true
   })
-  computed_secrets = merge(local.common_computed_secrets, {
+  computed_secrets = merge(local.common_computed_secrets, local.fastly_computed_secrets, {
     DOCSRS_GITHUB_ACCESSTOKEN = local.github_token_arn
   })
 }

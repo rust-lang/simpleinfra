@@ -44,6 +44,13 @@ variable "apex_domain" {
   description = "Public domain of the docs.rs apex (e.g. `docs.rs`); enables crate subdomains below it. Needs `crate_subdomains` in `docs-rs-fastly`."
 }
 
+variable "fastly_purge_enabled" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = "Purge the docs-rs-fastly service after builds, deletions and releases. Needs `/docs-rs/fastly-api-token` and the `docs-rs-fastly` unit applied first."
+}
+
 variable "web_count" {
   description = "Fixed desired number of web service tasks."
   type        = number

@@ -129,6 +129,14 @@ resource "fastly_service_compute" "docs_rs" {
   }
 }
 
+# Read by the docs-rs unit (watcher, builders, admin) to purge this service.
+# A dependency would be a cycle: this unit already depends on docs-rs.
+resource "aws_ssm_parameter" "service_sid" {
+  name  = "/docs-rs/fastly-service-sid-web"
+  type  = "String"
+  value = fastly_service_compute.docs_rs.id
+}
+
 # Values for secrets should be set manually in the Fastly web interface:
 # `origin-auth`: random value shared between edge and shield POPs.
 resource "fastly_secretstore" "docs_rs" {

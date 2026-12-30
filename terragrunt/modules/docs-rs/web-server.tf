@@ -35,8 +35,8 @@ module "web" {
 
     DOCSRS_DISALLOW_SEARCH_ENGINES = tostring(var.disallow_search_engines)
 
-    # No CDN invalidation worker is configured for this web deployment.
-    DOCSRS_CACHE_INVALIDATEABLE_RESPONSES = "false"
+    # Long CDN cache times rely on purges, see `fastly_purge_enabled`.
+    DOCSRS_CACHE_INVALIDATEABLE_RESPONSES = tostring(var.fastly_purge_enabled)
 
     DOCSRS_BUILD_QUEUE_GRAPH_URLS = join(" ", var.build_queue_graph_urls)
 

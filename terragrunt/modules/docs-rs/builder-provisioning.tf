@@ -15,11 +15,14 @@ locals {
           workspace                 = local.builder_workspace_path
           datadog_api_key_parameter = data.aws_ssm_parameter.datadog.name
           environment               = local.builder_environment
-          secrets = {
+          secrets = merge({
             DOCSRS_DATABASE_URL       = aws_ssm_parameter.connection_url.name,
             DOCSRS_GITHUB_ACCESSTOKEN = local.github_token_parameter
             SENTRY_DSN                = local.sentry_dsn_parameter
-          }
+            }, var.fastly_purge_enabled ? {
+            DOCSRS_FASTLY_API_TOKEN       = data.aws_ssm_parameter.fastly_api_token[0].name
+            DOCSRS_FASTLY_SERVICE_SID_WEB = data.aws_ssm_parameter.fastly_service_sid[0].name
+          } : {})
           runsc_version = "20261012.0"
           runsc_sha256  = "7a440a035128a52f489b0bb76f60ac4df9cabe7cdf31dd5fd79a3e80f8a707ca"
         })
