@@ -101,7 +101,13 @@ resource "aws_s3_bucket_policy" "artifacts" {
   })
 }
 
+moved {
+  from = module.artifacts_user
+  to   = module.artifacts_user[0]
+}
+
 module "artifacts_user" {
+  count  = var.env == "prod" ? 1 : 0
   source = "../gha-iam-user"
 
   org  = "rust-lang"
@@ -112,9 +118,15 @@ module "artifacts_user" {
   env_prefix  = "ARTIFACTS"
 }
 
+moved {
+  from = aws_iam_user_policy.artifacts_write
+  to   = aws_iam_user_policy.artifacts_write[0]
+}
+
 resource "aws_iam_user_policy" "artifacts_write" {
-  name = "artifacts-write"
-  user = module.artifacts_user.user_name
+  count = length(module.artifacts_user)
+  name  = "artifacts-write"
+  user  = module.artifacts_user[count.index].user_name
 
   policy = local.s3_policy
 }

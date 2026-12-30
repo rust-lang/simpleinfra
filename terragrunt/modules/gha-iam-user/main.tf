@@ -7,10 +7,6 @@ terraform {
   }
 }
 
-provider "github" {
-  owner = var.org
-}
-
 resource "aws_iam_user" "ci" {
   name = var.user_name != null ? var.user_name : "ci--${var.org}--${var.repo}"
 }
