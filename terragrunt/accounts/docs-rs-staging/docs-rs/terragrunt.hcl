@@ -33,7 +33,12 @@ inputs = {
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
   disallow_search_engines   = true
   web_count                 = 2
-  builder_count             = 2
+  watcher_config = {
+    only_existing_crates    = true
+    max_queued_rebuilds     = 0
+    max_queued_old_rebuilds = 0
+  }
+  builder_count = 2
   builder_config = {
     # Each host: 4 vCPU, 8 GiB RAM, with a 6 GiB build limit.
     instance_type      = "c8i.xlarge"

@@ -55,6 +55,16 @@ variable "web_count" {
   }
 }
 
+variable "watcher_config" {
+  description = "Registry watcher settings. The rebuild limits cap how many automatic rebuilds are queued for the latest and for older releases; 0 disables them. With only_existing_crates, crates missing in the database are ignored."
+  type = object({
+    only_existing_crates    = bool
+    max_queued_rebuilds     = number
+    max_queued_old_rebuilds = number
+  })
+  nullable = false
+}
+
 variable "builder_count" {
   description = "Fixed desired capacity of the identical builder Auto Scaling group."
   type        = number
