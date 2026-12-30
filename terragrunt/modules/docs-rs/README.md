@@ -81,6 +81,13 @@ limit. Follow the [token setup instructions](../crates-io/README.md#fastly-api-r
 before applying this module. Each docs.rs account needs its own stored copy;
 environments connecting to the same crates.io environment must use the same token.
 
+## crates.io rebuild token
+
+The web server uses `DOCSRS_CRATESIO_TOKEN` to authenticate rebuild requests from
+crates.io. Create the SecureString parameter `/docs-rs/cratesio-token` in each
+docs.rs account before applying this module. Replace the web tasks to load a
+changed token.
+
 ## Admin task
 
 `docs-rs-admin` is a standalone Fargate task using the CLI image's normal
