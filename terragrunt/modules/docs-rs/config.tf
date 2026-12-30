@@ -23,6 +23,9 @@ locals {
     RUST_BACKTRACE             = "1"
     SENTRY_ENVIRONMENT         = var.sentry_environment
     SENTRY_TRACES_SAMPLE_RATE  = tostring(var.sentry_traces_sample_rate)
+    # Milliseconds, like the legacy server. With the default of 60s, Datadog shows
+    # rates that are too high in graphs with shorter steps.
+    OTEL_METRIC_EXPORT_INTERVAL = "10000"
   }
 
   common_computed_secrets = {
