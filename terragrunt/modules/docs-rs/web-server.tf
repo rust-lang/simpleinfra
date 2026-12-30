@@ -64,8 +64,13 @@ module "web" {
     DOCSRS_CRATESIO_TOKEN = data.aws_ssm_parameter.cratesio_token.arn
   })
 
-  # Let in-flight requests run to their timeout while a task drains.
-  deregistration_delay_s = var.request_timeout_s + 10
+  # ECS always waits this long before stopping an old task, even without open
+  # requests, and only then starts the next new one. So this also spaces out the
+  # cold tasks: in load tests, a new task needed 2-4 minutes until its archive
+  # index cache was warm enough. With 60s, the next one starts after ~3.5 minutes.
+  # Requests still running after that are cut off, but old tasks are warm and
+  # answer within a few seconds.
+  deregistration_delay_s = 60
 
   # New tasks are slow until their archive index cache is warm. Send them fewer
   # requests while others respond faster.
