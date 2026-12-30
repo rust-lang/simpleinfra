@@ -19,7 +19,6 @@
       - clang
       - cmake
       - direnv
-      - fish
       - fzf
       - g++-14-aarch64-linux-gnu # Required for functional clang++ when libgcc-14-dev is installed
       - gcc-mingw-w64-x86-64 # Allows running `x check --target x86_64-pc-windows-gnu`
@@ -101,6 +100,19 @@
       # Necessary for tools linking the system sqlite (e.g. cargo-docset)
       - libsqlite3-dev
     state: present
+
+# Ubuntu 24.04 only ships fish 3.7.
+# shortcut: extra PPA for fish 4, remove once the hosts run Ubuntu 26.04, which ships fish 4.
+- name: Add fish repository
+  apt_repository:
+    repo: ppa:fish-shell/release-4
+
+# Some users have fish as their login shell, so upgrade in place instead of uninstalling first.
+- name: Install latest fish
+  apt:
+    name: fish
+    state: latest # `present` would keep an already installed fish 3.7
+    update_cache: yes
 
 # we don't need it because we don't need to send emails
 - name: Uninstall postfix
