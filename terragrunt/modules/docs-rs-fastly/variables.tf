@@ -31,6 +31,11 @@ variable "store_name_prefix" {
   description = "Prefix for the Fastly config and secret store names, which are unique per Fastly account."
 }
 
+variable "first_byte_timeout_s" {
+  type        = number
+  description = "Seconds Fastly waits for the origin's first byte; must exceed the web server's request timeout, or slow requests get a Fastly 503 instead of the app's response."
+}
+
 variable "shield_pop" {
   type        = string
   default     = null

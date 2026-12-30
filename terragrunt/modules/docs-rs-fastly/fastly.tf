@@ -88,10 +88,10 @@ resource "fastly_service_compute" "docs_rs" {
     address       = var.origin.domain
     override_host = var.origin.domain
 
-    between_bytes_timeout = 10000  # ms -> 10s
-    connect_timeout       = 10000  # ms -> 10s
-    first_byte_timeout    = 120000 # ms -> 120s -> same as origin
-    keepalive_time        = 60     # s
+    between_bytes_timeout = 10000 # ms -> 10s
+    connect_timeout       = 10000 # ms -> 10s
+    first_byte_timeout    = var.first_byte_timeout_s * 1000
+    keepalive_time        = 60 # s
 
     use_ssl           = var.origin.use_ssl
     port              = var.origin.use_ssl ? 443 : 80

@@ -1,3 +1,7 @@
+locals {
+  web = read_terragrunt_config("../web-timeout.hcl").locals
+}
+
 terraform {
   # Copy the whole repo: the WASM crate depends on crates/fastly-access-log.
   source = "${get_repo_root()}//terragrunt/modules/docs-rs-fastly"
@@ -33,6 +37,7 @@ inputs = {
   # with a shield POP configured, the service fails every request while the
   # secret is missing. Then enable it with Ashburn, closest to the us-east-1 ALB:
   # shield_pop = "iad-va-us"
+  first_byte_timeout_s      = local.web.request_timeout_s + 10
   hsts_max_age              = 300
   crate_subdomains          = true # with `apex_domain` in ../docs-rs
   datadog_env               = "staging"
