@@ -129,6 +129,33 @@ resource "fastly_service_vcl" "index" {
     EOT
   }
 
+  # S3 sends CORS headers, and a `Vary` header that includes `Origin`, only when
+  # the request has an `Origin` header. cargo does not send `Origin`, so Fastly
+  # would cache a response without CORS headers and also serve it to browsers,
+  # which then block JavaScript from reading it.
+  #
+  # Fastly removes `Origin` from requests to S3, so that all clients share the
+  # same cached response. The "add CORS header" snippet then allows browsers to
+  # read it.
+  #
+  # Preflight (`OPTIONS`) requests skip `vcl_miss`, so S3 still receives their
+  # `Origin` header and answers them.
+  snippet {
+    name    = "remove Origin header"
+    type    = "miss"
+    content = <<-VCL
+      unset bereq.http.Origin;
+    VCL
+  }
+
+  snippet {
+    name    = "add CORS header"
+    type    = "deliver"
+    content = <<-VCL
+      set resp.http.Access-Control-Allow-Origin = "*";
+    VCL
+  }
+
   snippet {
     name    = "rewrite root to index"
     type    = "recv"
