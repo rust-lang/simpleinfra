@@ -20,6 +20,7 @@ resource "datadog_role" "docs_rs" {
       data.datadog_permissions.all.permissions.logs_live_tail,
       data.datadog_permissions.all.permissions.logs_write_pipelines,
       data.datadog_permissions.all.permissions.logs_write_processors,
+      data.datadog_permissions.all.permissions.logs_generate_metrics,
       data.datadog_permissions.all.permissions.logs_read_archives,
       data.datadog_permissions.all.permissions.dashboards_write,
       data.datadog_permissions.all.permissions.dashboards_public_share,
