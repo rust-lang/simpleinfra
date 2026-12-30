@@ -31,7 +31,11 @@ inputs = {
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
   web_count                 = 2
-  builder_count             = 2
+  # Until the switch from the legacy infra, don't run the services that write to the
+  # database and storage.
+  builder_count             = 0
+  watcher_enabled           = false
+  consistency_check_enabled = false
   builder_config = {
     # 16 vCPU, 32 GiB RAM: headroom for 12-vCPU builds and 12 GiB memory exceptions.
     instance_type      = "c8i.4xlarge"

@@ -122,10 +122,11 @@ and fleet size. See [builder setup and operations](BUILDERS.md).
 ## Registry Watcher
 
 `docs-rs-registry-watcher` is a Fargate service with one desired task and no
-autoscaling or load balancer. Deployments stop the old task before starting its
-replacement (minimum healthy percentage 0, maximum percentage 100), so there is
-a brief interruption rather than two watchers running during a rollout. This
-does not prevent someone from manually launching an additional standalone task.
+autoscaling or load balancer. Set `watcher_enabled = false` to stop it.
+Deployments stop the old task before starting its replacement (minimum healthy
+percentage 0, maximum percentage 100), so there is a brief interruption rather
+than two watchers running during a rollout. This does not prevent someone from
+manually launching an additional standalone task.
 
 The task runs `docs_rs_watcher start`, sharing the database and storage settings
 with the other containers. It uses its own database pool (maximum 10 connections),
@@ -153,7 +154,9 @@ the `app` container command with
 `["database", "synchronize"]`. The schedule is named
 `docs-rs-consistency-check` in the `docs-rs` schedule group. It reuses the
 watcher's image, resources, environment, secrets, IAM roles, and network settings.
-The regular registry watcher service continues running alongside it.
+The regular registry watcher service continues running alongside it. The schedule
+is independent of `watcher_enabled`; set `consistency_check_enabled = false` to
+disable it.
 
 Schedules in the `docs-rs` group share the `docs-rs-scheduler` IAM role. It can
 launch any revision of `docs-rs-*` task definitions in this cluster and pass the

@@ -40,7 +40,7 @@ resource "aws_ecs_service" "watcher" {
   name             = "docs-rs-registry-watcher"
   cluster          = var.cluster_config.cluster_id
   task_definition  = module.watcher.task_arn
-  desired_count    = 1
+  desired_count    = var.watcher_enabled ? 1 : 0
   launch_type      = "FARGATE"
   platform_version = "1.4.0"
 
