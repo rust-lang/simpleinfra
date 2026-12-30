@@ -5,7 +5,9 @@ variable "domain" {
 
 variable "zone_id" {
   type        = string
-  description = "Route 53 zone for `domain`; gets the apex A/AAAA and TLS validation records."
+  default     = null
+  nullable    = true
+  description = "Route 53 zone for `domain`; gets the apex A/AAAA and TLS validation records. Null leaves TLS and DNS out, for a zone managed elsewhere."
 }
 
 variable "origin" {
