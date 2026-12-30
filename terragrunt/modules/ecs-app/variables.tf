@@ -61,6 +61,14 @@ variable "expose_http" {
   })
 }
 
+variable "required_headers" {
+  type        = map(string)
+  default     = {}
+  nullable    = false
+  sensitive   = true
+  description = "Only forward requests that carry all of these headers (name => value)"
+}
+
 variable "environment" {
   type    = map(string)
   default = {}

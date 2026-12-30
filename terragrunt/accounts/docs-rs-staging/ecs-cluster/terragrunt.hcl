@@ -21,4 +21,6 @@ inputs = {
   zone_id              = dependency.dns_zone.outputs.id
   vpc_id               = dependency.vpc.outputs.id
   subnet_ids           = dependency.vpc.outputs.public_subnets
+  # Only reached through Fastly (docs-rs-fastly); blocks direct access.
+  restrict_ingress_to_fastly = true
 }

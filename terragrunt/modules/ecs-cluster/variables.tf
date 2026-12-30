@@ -28,3 +28,9 @@ variable "idle_timeout_s" {
   default     = 60
   description = "ALB idle timeout in seconds; must exceed the slowest time-to-first-byte of any service on the cluster"
 }
+
+variable "restrict_ingress_to_fastly" {
+  type        = bool
+  default     = false
+  description = "Only accept load balancer traffic from Fastly's IP ranges, for clusters that are only reached through Fastly"
+}

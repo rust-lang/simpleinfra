@@ -33,10 +33,8 @@ inputs = {
     domain  = dependency.cluster.outputs.config.lb_domain
     use_ssl = true
   }
-  # Shielding stays off until the `origin-auth` secret is set in the Fastly UI:
-  # with a shield POP configured, the service fails every request while the
-  # secret is missing. Then enable it with Ashburn, closest to the us-east-1 ALB:
-  # shield_pop = "iad-va-us"
+  # Ashburn, closest to the us-east-1 ALB.
+  shield_pop                = "iad-va-us"
   first_byte_timeout_s      = local.web.request_timeout_s + 10
   hsts_max_age              = 300
   crate_subdomains          = true # with `apex_domain` in ../docs-rs

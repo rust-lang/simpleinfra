@@ -11,6 +11,17 @@ resource "aws_lb_listener_rule" "service" {
       values = var.domains
     }
   }
+
+  # Requests without these headers fall through to the listener's default 404.
+  dynamic "condition" {
+    for_each = var.required_headers
+    content {
+      http_header {
+        http_header_name = condition.key
+        values           = [condition.value]
+      }
+    }
+  }
 }
 
 resource "aws_lb_target_group" "service" {
