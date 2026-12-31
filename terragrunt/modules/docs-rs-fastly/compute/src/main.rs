@@ -112,6 +112,13 @@ fn handle(
         // from requests that are made between the edge POP & the shield POP.
         access_log.on_shield(Some(shield.target_is_origin()));
     }
+    // With shielding, one user request can create two log lines (edge & shield POP).
+    // Exactly one of them is `client`, so user-facing metrics can filter on it.
+    access_log.request_from(Some(if shield.response_is_for_client() {
+        "client"
+    } else {
+        "edge"
+    }));
 
     let ngwaf = ngwaf::NgWaf::load(config);
 

@@ -41,6 +41,10 @@ pub struct LogLineV1 {
     #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     on_shield: Option<bool>,
+    /// Who sent the request to this POP: `client`, or `edge` for another POP.
+    #[builder(default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_from: Option<&'static str>,
     #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     request_id: Option<String>,
@@ -241,6 +245,7 @@ mod tests {
         assert_eq!(value["cache_hit"], Value::Bool(false));
         assert!(value["status"].is_null());
         assert!(value.get("on_shield").is_none());
+        assert!(value.get("request_from").is_none());
         assert!(value.get("request_id").is_none());
     }
 
@@ -251,6 +256,7 @@ mod tests {
                 .bytes(None)
                 .content_type(None)
                 .on_shield(Some(on_shield))
+                .request_from(Some("client"))
                 .request_id(Some("request-123".into()))
                 .to_owned()
                 .build()
@@ -258,6 +264,7 @@ mod tests {
             let value: Value = serde_json::from_str(&log.to_json()).unwrap();
 
             assert_eq!(value["on_shield"], Value::Bool(on_shield));
+            assert_eq!(value["request_from"], Value::String("client".into()));
             assert_eq!(value["request_id"], Value::String("request-123".into()));
         }
     }
