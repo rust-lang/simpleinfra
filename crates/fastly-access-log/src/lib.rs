@@ -41,6 +41,10 @@ pub struct LogLineV1 {
     #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     on_shield: Option<bool>,
+    /// Who sent the request to this POP: `client`, or `edge` for another POP.
+    #[builder(default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    request_from: Option<&'static str>,
     #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     request_id: Option<String>,
@@ -49,6 +53,15 @@ pub struct LogLineV1 {
 impl LogLineV1Builder {
     pub fn build(self) -> Result<LogLine, LogLineV1BuilderError> {
         Ok(LogLine::V1(self.build_internal()?))
+    }
+
+    /// Set the route matched by the backend, once its response is received.
+    pub fn matched_path(&mut self, matched_path: Option<String>) -> &mut Self {
+        self.http
+            .get_or_insert_default()
+            .get_or_insert_default()
+            .matched_path = matched_path;
+        self
     }
 }
 
@@ -62,11 +75,15 @@ fn default_source() -> &'static str {
     "fastly"
 }
 
-#[derive(Clone, Debug, Builder, Serialize)]
+#[derive(Clone, Debug, Default, Builder, Serialize)]
 pub struct HttpDetails {
     protocol: Option<String>,
     referer: Option<String>,
     useragent: Option<String>,
+    /// Same name as in the crates.io application logs, so they can share a Datadog facet.
+    #[builder(default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    matched_path: Option<String>,
 }
 
 #[derive(Clone, Debug, Builder, Serialize)]
@@ -228,6 +245,7 @@ mod tests {
         assert_eq!(value["cache_hit"], Value::Bool(false));
         assert!(value["status"].is_null());
         assert!(value.get("on_shield").is_none());
+        assert!(value.get("request_from").is_none());
         assert!(value.get("request_id").is_none());
     }
 
@@ -238,6 +256,7 @@ mod tests {
                 .bytes(None)
                 .content_type(None)
                 .on_shield(Some(on_shield))
+                .request_from(Some("client"))
                 .request_id(Some("request-123".into()))
                 .to_owned()
                 .build()
@@ -245,7 +264,53 @@ mod tests {
             let value: Value = serde_json::from_str(&log.to_json()).unwrap();
 
             assert_eq!(value["on_shield"], Value::Bool(on_shield));
+            assert_eq!(value["request_from"], Value::String("client".into()));
             assert_eq!(value["request_id"], Value::String("request-123".into()));
+        }
+    }
+
+    #[test]
+    fn matched_path_is_kept_without_http_details() {
+        let mut builder = minimal_log_builder();
+        builder
+            .http(None)
+            .matched_path(Some("/crate/{name}".into()));
+
+        let http = builder.http.unwrap().unwrap();
+        assert_eq!(http.matched_path.as_deref(), Some("/crate/{name}"));
+    }
+
+    #[test]
+    fn matched_path_keeps_existing_http_details() {
+        let mut builder = minimal_log_builder();
+        builder
+            .http(Some(HttpDetails {
+                useragent: Some("cargo".into()),
+                ..Default::default()
+            }))
+            .matched_path(Some("/crate/{name}".into()));
+
+        let http = builder.http.unwrap().unwrap();
+        assert_eq!(http.useragent.as_deref(), Some("cargo"));
+        assert_eq!(http.matched_path.as_deref(), Some("/crate/{name}"));
+    }
+
+    #[test]
+    fn matched_path_is_nested_in_http_and_omitted_when_unset() {
+        for matched_path in [None, Some("/crate/{name}")] {
+            let log = minimal_log_builder()
+                .bytes(None)
+                .content_type(None)
+                .matched_path(matched_path.map(str::to_owned))
+                .to_owned()
+                .build()
+                .unwrap();
+            let value: Value = serde_json::from_str(&log.to_json()).unwrap();
+
+            assert_eq!(
+                value["http"].get("matched_path").and_then(Value::as_str),
+                matched_path
+            );
         }
     }
 

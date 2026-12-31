@@ -36,6 +36,7 @@ const DATADOG_ENV_KEY: &str = "datadog_env";
 const FASTLY_CLIENT_IP: HeaderName = HeaderName::from_static("fastly-client-ip");
 const SURROGATE_CONTROL: HeaderName = HeaderName::from_static("surrogate-control");
 const X_COMPRESS_HINT: HeaderName = HeaderName::from_static("x-compress-hint");
+const X_DOCSRS_ROUTE: HeaderName = HeaderName::from_static("x-docsrs-route");
 const X_FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
 const X_ORIGIN_AUTH: HeaderName = HeaderName::from_static("x-origin-auth");
 const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
@@ -111,6 +112,13 @@ fn handle(
         // from requests that are made between the edge POP & the shield POP.
         access_log.on_shield(Some(shield.target_is_origin()));
     }
+    // With shielding, one user request can create two log lines (edge & shield POP).
+    // Exactly one of them is `client`, so user-facing metrics can filter on it.
+    access_log.request_from(Some(if shield.response_is_for_client() {
+        "client"
+    } else {
+        "edge"
+    }));
 
     let ngwaf = ngwaf::NgWaf::load(config);
 
@@ -232,7 +240,16 @@ fn handle(
     // Send request to backend, shield POP or origin
     let mut resp = req.send(shield.target_backend())?;
 
+    access_log.matched_path(
+        resp.get_header(X_DOCSRS_ROUTE)
+            .and_then(|route| route.to_str().ok())
+            .map(str::to_owned),
+    );
+
     if shield.response_is_for_client() {
+        // Internal header. The shield POP keeps it, so the edge POP can log it too.
+        resp.remove_header(X_DOCSRS_ROUTE);
+
         // set HSTS header
         let ttl: u32 = config
             .get(HSTS_MAX_AGE_KEY)
