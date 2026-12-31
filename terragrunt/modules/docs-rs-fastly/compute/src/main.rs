@@ -1,13 +1,17 @@
+mod challenge;
+mod config;
 mod logging;
 mod ngwaf;
 mod shield;
 
+use crate::config::ConfigStoreExt as _;
 use crate::logging::ACCESS_LOG_ENDPOINT;
+use crate::ngwaf::Decision;
 use fastly::{
     ConfigStore, Error, Request, Response, SecretStore,
     error::{Context as _, bail},
     http::{
-        HeaderName, Method, StatusCode,
+        HeaderName, HeaderValue, Method, StatusCode,
         header::{CACHE_CONTROL, EXPIRES, STRICT_TRANSPORT_SECURITY},
     },
     log::Endpoint,
@@ -31,6 +35,9 @@ const SHIELD_POP_KEY: &str = "shield_pop";
 const HSTS_MAX_AGE_KEY: &str = "hsts_max_age";
 const NGWAF_CORP_KEY: &str = "ngwaf_corp";
 const NGWAF_WORKSPACE_KEY: &str = "ngwaf_workspace";
+const CHALLENGE_STATUS_KEY: &str = "challenge_status";
+const CHALLENGE_MAX_AGE_KEY: &str = "challenge_max_age";
+const CHALLENGE_DIFFICULTY_KEY: &str = "challenge_difficulty";
 const DATADOG_ENV_KEY: &str = "datadog_env";
 
 const FASTLY_CLIENT_IP: HeaderName = HeaderName::from_static("fastly-client-ip");
@@ -39,6 +46,18 @@ const X_COMPRESS_HINT: HeaderName = HeaderName::from_static("x-compress-hint");
 const X_FORWARDED_HOST: HeaderName = HeaderName::from_static("x-forwarded-host");
 const X_ORIGIN_AUTH: HeaderName = HeaderName::from_static("x-origin-auth");
 const X_REQUEST_ID: HeaderName = HeaderName::from_static("x-request-id");
+
+// For responses we generate, they depend on the client, so nobody should cache them.
+const NO_STORE: HeaderValue = HeaderValue::from_static("private, no-store");
+
+/// Uncacheable response with the reason phrase as body, empty for unassigned status codes.
+fn plain_response(status: StatusCode) -> Response {
+    let resp = Response::from_status(status).with_header(CACHE_CONTROL, NO_STORE);
+    match status.canonical_reason() {
+        Some(reason) => resp.with_body_text_plain(reason),
+        None => resp,
+    }
+}
 
 pub(crate) const DATADOG_APP: &str = "docs.rs";
 pub(crate) const DATADOG_SERVICE: &str = "docs.rs fastly WASM";
@@ -112,8 +131,6 @@ fn handle(
         access_log.on_shield(Some(shield.target_is_origin()));
     }
 
-    let ngwaf = ngwaf::NgWaf::load(config);
-
     match req.get_method() {
         &Method::GET | &Method::HEAD | &Method::OPTIONS => {
             // for GET/HEAD/OPTIONS request, follow what the backend sends in the headers.
@@ -154,7 +171,7 @@ fn handle(
             req.set_pass(true);
         }
         _ => {
-            return Ok(Response::from_status(StatusCode::METHOD_NOT_ALLOWED));
+            return Ok(plain_response(StatusCode::METHOD_NOT_ALLOWED));
         }
     }
 
@@ -186,13 +203,21 @@ fn handle(
     }
 
     if shield.response_is_for_client() {
-        if let Some(ngwaf) = &ngwaf {
-            req = match ngwaf.inspect(req) {
-                Ok(req) => req,
-                Err(resp) => {
-                    return Ok(resp);
+        let client_ip = req
+            .get_client_ip_addr()
+            .context("this is the client request, it should have an IP address")?;
+
+        if let Some(ngwaf) = ngwaf::NgWaf::load(config, &secrets) {
+            match ngwaf.inspect(&req) {
+                Decision::Allow => {}
+                Decision::Block(resp) => return Ok(resp),
+                Decision::Challenge(outcome) => {
+                    access_log.challenge(&outcome);
+                    if let Some(resp) = outcome.into_response() {
+                        return Ok(resp);
+                    }
                 }
-            };
+            }
         }
 
         // Requests received from end users must not be allowed to supply
@@ -208,12 +233,7 @@ fn handle(
         // https://www.fastly.com/documentation/reference/http/http-headers/Fastly-Client-IP/
         // We intentionally choose this simple header instead of X-Forwarded-For, because we only
         // need the client IP, and not all in between.
-        req.set_header(
-            FASTLY_CLIENT_IP,
-            req.get_client_ip_addr()
-                .context("this is the client request, it should have an IP address")?
-                .to_string(),
-        );
+        req.set_header(FASTLY_CLIENT_IP, client_ip.to_string());
     } else {
         // On shield POPs, these values should be present, because they are set
         // by the edge POP.
@@ -234,10 +254,7 @@ fn handle(
 
     if shield.response_is_for_client() {
         // set HSTS header
-        let ttl: u32 = config
-            .get(HSTS_MAX_AGE_KEY)
-            .and_then(|ttl| ttl.parse().ok())
-            .unwrap_or(31_557_600);
+        let ttl: u32 = config.get_parsed(HSTS_MAX_AGE_KEY).unwrap_or(31_557_600);
 
         resp.set_header(STRICT_TRANSPORT_SECURITY, format!("max-age={ttl}"));
     }

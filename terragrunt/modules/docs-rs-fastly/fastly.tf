@@ -37,6 +37,10 @@ resource "fastly_configstore_entries" "docs_rs" {
 
       ngwaf_corp      = "rust_foundation"
       ngwaf_workspace = fastly_ngwaf_workspace.webapp.id
+
+      challenge_status     = tostring(local.challenge_status)
+      challenge_max_age    = tostring(var.challenge_max_age)
+      challenge_difficulty = tostring(var.challenge_difficulty)
     },
     # https://www.fastly.com/documentation/guides/getting-started/hosts/shielding/
     # caveats:
@@ -131,6 +135,7 @@ resource "fastly_service_compute" "docs_rs" {
 
 # Values for secrets should be set manually in the Fastly web interface:
 # `origin-auth`: random value shared between edge and shield POPs.
+# `challenge-key`: random key that signs browser challenges.
 resource "fastly_secretstore" "docs_rs" {
   name = "${var.store_name_prefix}_secrets"
 }

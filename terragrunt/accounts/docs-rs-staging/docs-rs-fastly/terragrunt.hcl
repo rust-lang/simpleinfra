@@ -1,5 +1,5 @@
 locals {
-  web = read_terragrunt_config("../web-timeout.hcl").locals
+  web = read_terragrunt_config("../web.hcl").locals
 }
 
 terraform {
@@ -40,6 +40,7 @@ inputs = {
   first_byte_timeout_s      = local.web.request_timeout_s + 10
   hsts_max_age              = 300
   crate_subdomains          = true # with `apex_domain` in ../docs-rs
+  block_crawlers            = local.web.disallow_search_engines
   datadog_env               = "staging"
   datadog_api_key_parameter = "/docs-rs/datadog-api-key"
   store_name_prefix         = "docs_rs_staging"
