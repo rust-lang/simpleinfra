@@ -82,6 +82,15 @@ variable "ephemeral_storage_gb" {
   description = "The amount of ephemeral storage (in GiB) to allocate for the task"
 }
 
+variable "ebs_volume" {
+  type = object({
+    name       = string
+    mount_path = string
+  })
+  default     = null
+  description = "Mount an EBS volume in the application container. Whoever starts the task has to configure the volume under this name."
+}
+
 variable "datadog" {
   description = "Optional Fargate Agent (task metrics and OTLP/gRPC) and FireLens logging. The API key must be an SSM parameter; use the AWS-managed SSM key or separately grant kms:Decrypt. Sidecar resources are reserved from the total task CPU and memory."
   type = object({

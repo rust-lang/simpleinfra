@@ -46,6 +46,18 @@ variable "ephemeral_storage_gb" {
   default = 21
 }
 
+variable "ebs_volume" {
+  type = object({
+    name       = optional(string, "ebs")
+    mount_path = string
+    size_gib   = number
+    iops       = number
+    throughput = number
+  })
+  default     = null
+  description = "gp3 volume (throughput in MiB/s) mounted in the application container. Every task gets a new, empty one, deleted when the task stops."
+}
+
 variable "expose_http" {
   type = object({
     container_port = number
@@ -127,4 +139,16 @@ variable "deregistration_delay_s" {
   type        = number
   default     = 30
   description = "How long the ALB lets in-flight requests finish on a deregistering task"
+}
+
+variable "load_balancing_algorithm" {
+  type        = string
+  default     = "round_robin"
+  description = "How the ALB distributes requests: round_robin, least_outstanding_requests or weighted_random"
+}
+
+variable "deployment_maximum_percent" {
+  type        = number
+  default     = 200
+  description = "Upper limit of running tasks during a deployment, as a percentage of tasks_count"
 }

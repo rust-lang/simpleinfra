@@ -33,7 +33,15 @@ locals {
 
     portMappings = var.port_mappings
     dockerLabels = var.docker_labels
-  }, var.command == null ? {} : { command = var.command }, local.datadog_app_settings)
+  }, var.command == null ? {} : { command = var.command }, local.ebs_mount, local.datadog_app_settings)
+
+  ebs_mount = var.ebs_volume == null ? {} : {
+    mountPoints = [{
+      sourceVolume  = var.ebs_volume.name
+      containerPath = var.ebs_volume.mount_path
+      readOnly      = false
+    }]
+  }
 }
 
 resource "aws_ecs_task_definition" "task" {
@@ -50,6 +58,14 @@ resource "aws_ecs_task_definition" "task" {
 
   ephemeral_storage {
     size_in_gib = var.ephemeral_storage_gb
+  }
+
+  dynamic "volume" {
+    for_each = var.ebs_volume[*]
+    content {
+      name                = volume.value.name
+      configure_at_launch = true
+    }
   }
 }
 

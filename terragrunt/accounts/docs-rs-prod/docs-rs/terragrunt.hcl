@@ -30,16 +30,29 @@ inputs = {
   domain                    = "docs-rs-prod.rust-lang.net"
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
   disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
-  web_count                 = 2
+  # ~40% CPU at 3,300 requests/s in load tests. We might go down to 4 after the
+  # migration, if CPU usage with real traffic allows it.
+  web_count = 5
+  web_config = {
+    # Task totals: 8 vCPU, 16 GiB RAM. The app gets 15 GiB, the rest is for Datadog.
+    # First load test: ~10 ms CPU per request, so a normal peak hour (1,400/s) needs ~14 cores.
+    # Revisit after longer load tests.
+    cpu                     = 8192
+    memory                  = 16384
+    archive_index_cache_gib = 270 # 300 GiB volume minus 30 GiB headroom.
+    # Current legacy EBS performance. Cold starts were limited by the Fargate task storage,
+    # which only does ~3000 IOPS and ~250 MiB/s.
+    prefix_volume = { iops = 8000, throughput = 1000 }
+  }
   # Until the switch from the legacy infra, don't run the services that write to the
   # database and storage.
   builder_count             = 0
   watcher_enabled           = false
   consistency_check_enabled = false
   builder_config = {
-    # 16 vCPU, 32 GiB RAM: headroom for 12-vCPU builds and 12 GiB memory exceptions.
-    instance_type      = "c8i.4xlarge"
-    build_cpu_limit    = 12
+    # 8 vCPU, 16 GiB RAM. Just enough for per-crate exceptions of 12 GiB; docs.rs checks
+    # the available memory before each build.
+    instance_type      = "c8i.2xlarge"
     build_memory_limit = "6GiB" # default; per-crate exceptions can raise this.
     # Current legacy EBS performance.
     volume_iops       = 8000
@@ -59,7 +72,10 @@ inputs = {
     log_lock_waits             = "1"
   }
   db_pool = {
-    web     = { min_idle = 1, max_size = 10 }
+    # Per task. A cold start at ~2.8k requests/s used all 150 in its first minute; RDS stays
+    # below its ~3600, also with the extra web task during deployments:
+    # 6 web x 200 + watcher 10 + 6 builders x 4 + admin 10 = 1244.
+    web     = { min_idle = 20, max_size = 200 }
     watcher = { min_idle = 1, max_size = 10 }
     builder = { min_idle = 1, max_size = 4 }
   }

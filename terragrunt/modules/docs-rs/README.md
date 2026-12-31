@@ -52,14 +52,23 @@ flowchart LR
 
 The web frontend runs on ECS/Fargate behind an Application Load Balancer, with
 DNS records in [Route 53]. This module does not provision a CDN; see
-[`docs-rs-fastly`](../docs-rs-fastly/README.md). The web service
-has two desired tasks in both environments. Each task has 1 vCPU, 2 GiB memory
-including sidecars, and a local archive-index cache. ALB health checks use
-`/-/health`. Each task uses PostgreSQL and S3.
+[`docs-rs-fastly`](../docs-rs-fastly/README.md). Each task has a
+local archive-index cache and uses PostgreSQL and S3. ALB health checks use
+`/-/health`.
 
 Set `web_count` in each environment's Terragrunt inputs to change the desired
-number of tasks; each task gets its own cache and database pool (up to ten
-connections). No web autoscaling target or policy is configured.
+number of tasks; each task gets its own cache and database pool, sized by
+`db_pool.web`. No web autoscaling target or policy is configured.
+
+`web_config` sets the size of each task: `cpu` and `memory` for the whole task
+including sidecars, and the archive index cache. docs.rs gets one render thread
+per full vCPU. CPU and memory must be a [valid Fargate combination][fargate-sizes].
+
+`DOCSRS_PREFIX` (`/tmp`), which contains the cache and temporary files, is on an
+EBS volume, sized `archive_index_cache_gib` plus 30 GiB, because Fargate task
+storage only does about 3,000 IOPS and 250 MiB/s. `prefix_volume` sets its IOPS
+and throughput. ECS creates an empty volume for each task and deletes it when the
+task stops, so every new task starts with a cold cache.
 
 ## Shared error reporting
 
@@ -185,7 +194,7 @@ family and application startup command. Release telemetry consequently uses
 
 | Task | Task CPU | Task memory | Application memory limit |
 | --- | --- | --- | --- |
-| Web | 1 vCPU | 2 GiB | 1 GiB |
+| Web | `web_config.cpu` | `web_config.memory` | 1 GiB less than the task |
 | Admin / release | 0.5 vCPU | 2 GiB | 1 GiB |
 | Registry watcher | 1 vCPU | 5 GiB | 4 GiB |
 
@@ -224,3 +233,4 @@ See [shared task monitoring configuration](../ecs-task/README.md).
 [docs.rs]: https://docs.rs
 [ECS]: https://aws.amazon.com/ecs
 [Route 53]: https://aws.amazon.com/route53/
+[fargate-sizes]: https://docs.aws.amazon.com/AmazonECS/latest/developerguide/fargate-tasks-services.html#fargate-tasks-size

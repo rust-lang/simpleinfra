@@ -28,10 +28,10 @@ once the host is running; EC2 health checks do not detect every application fail
 
 The account configurations currently request:
 
-| Account | Hosts | Instance type | Build CPU limit | Default build memory | Root EBS |
-| --- | --- | --- | --- | --- | --- |
-| Staging | 2 | `c8i.xlarge` (4 vCPU, 8 GiB) | 3 | `6GiB` | 64 GiB gp3, 3,000 IOPS, 125 MiB/s |
-| Production | 2 | `c8i.4xlarge` (16 vCPU, 32 GiB) | 12 | `6GiB` | 64 GiB gp3, 8,000 IOPS, 1,000 MiB/s |
+| Account | Hosts | Instance type | Default build memory | Root EBS |
+| --- | --- | --- | --- | --- |
+| Staging | 2 | `c8i.xlarge` (4 vCPU, 8 GiB) | `4GiB` | 64 GiB gp3, 3,000 IOPS, 125 MiB/s |
+| Production | 6 | `c8i.2xlarge` (8 vCPU, 16 GiB) | `6GiB` | 64 GiB gp3, 8,000 IOPS, 1,000 MiB/s |
 
 Per-crate memory exceptions can exceed the default build limit. Changing
 `builder_count` changes fleet capacity; it is not driven by queue length.
@@ -100,8 +100,9 @@ reads `/proc/<pid>/cgroup`, and reads host cgroup peak-memory and OOM counters.
 This is needed for gVisor sandboxes, which do not expose those counters internally.
 These settings apply only to the trusted controller, not the crate-build sandboxes.
 
-`build_cpu_limit` and `build_memory_limit` apply to crate-build sandboxes; memory
-accepts strings such as `6GiB`. The controller container uses Docker defaults,
+`build_memory_limit` applies to crate-build sandboxes and accepts strings such as
+`6GiB`. Sandboxes have no CPU limit: each host runs one build at a time, which can
+use all vCPUs. The controller container uses Docker defaults,
 with no explicit CPU or memory limits. Docker socket access gives the trusted
 controller control of the host's containers; dedicate the hosts to builders.
 

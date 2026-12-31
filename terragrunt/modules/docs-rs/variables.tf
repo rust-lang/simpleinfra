@@ -55,6 +55,20 @@ variable "web_count" {
   }
 }
 
+variable "web_config" {
+  description = "Size of each web task. CPU units and memory (MiB) must be a valid Fargate combination and include the Datadog sidecars, which take 256 CPU units and 1024 MiB. The archive index cache (GiB) is on the gp3 volume for DOCSRS_PREFIX, 30 GiB larger than the cache, with the given IOPS and throughput (MiB/s)."
+  type = object({
+    cpu                     = number
+    memory                  = number
+    archive_index_cache_gib = number
+    prefix_volume = object({
+      iops       = number
+      throughput = number
+    })
+  })
+  nullable = false
+}
+
 variable "builder_count" {
   description = "Fixed desired capacity of the identical builder Auto Scaling group."
   type        = number
@@ -87,7 +101,6 @@ variable "builder_config" {
     volume_size        = optional(number, 64)
     volume_iops        = optional(number, 3000)
     volume_throughput  = optional(number, 125)
-    build_cpu_limit    = optional(number, 1)
     build_memory_limit = optional(string, "2GiB")
   })
   nullable = false

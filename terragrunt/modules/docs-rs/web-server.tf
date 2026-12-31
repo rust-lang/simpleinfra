@@ -12,22 +12,31 @@ module "web" {
   name               = "docs-rs-web"
   repo               = "rust-lang/docs.rs"
 
-  # Total task resources, including Datadog; leave 1 GiB for the app.
-  cpu                  = 1024
-  memory               = 2048
-  datadog              = merge(local.datadog, { apm = { sampling_percentage = 1, rare_sampler = true } })
-  tasks_count          = var.web_count
-  platform_version     = "1.4.0"
-  ephemeral_storage_gb = 40
+  cpu              = var.web_config.cpu
+  memory           = var.web_config.memory
+  datadog          = merge(local.datadog, { apm = { sampling_percentage = 1, rare_sampler = true } })
+  tasks_count      = var.web_count
+  platform_version = "1.4.0"
+
+  # For the image; DOCSRS_PREFIX has its own volume.
+  ephemeral_storage_gb = 30
+
+  ebs_volume = {
+    mount_path = local.common_environment.DOCSRS_PREFIX
+    # Headroom for running downloads, temporary files and file system overhead.
+    size_gib   = var.web_config.archive_index_cache_gib + 30
+    iops       = var.web_config.prefix_volume.iops
+    throughput = var.web_config.prefix_volume.throughput
+  }
 
   # The image defaults to port 3000; the ECS service and ALB target port 80.
   command = ["0.0.0.0:80"]
 
   environment = merge(local.common_environment, {
     DOCSRS_ARCHIVE_INDEX_CACHE_EVICTION_POLICY = "lru"
+    DOCSRS_ARCHIVE_INDEX_THREADS               = "128"
 
-    # Leave space for the image and other files on the 40 GiB task disk.
-    DOCSRS_ARCHIVE_INDEX_CACHE_MAX_SIZE = "10GiB"
+    DOCSRS_ARCHIVE_INDEX_CACHE_MAX_SIZE = "${var.web_config.archive_index_cache_gib}GiB"
 
     DOCSRS_REQUEST_TIMEOUT               = "${var.request_timeout_s}s"
     DOCSRS_REPORT_REQUEST_TIMEOUTS       = "true"
@@ -40,10 +49,12 @@ module "web" {
 
     DOCSRS_BUILD_QUEUE_GRAPH_URLS = join(" ", var.build_queue_graph_urls)
 
-    # Size concurrency for the 0.25 vCPU web task, rather than the legacy daemon.
-    DOCSRS_RENDER_THREADS = "1"
+    # One render thread per full vCPU.
+    DOCSRS_RENDER_THREADS = tostring(max(1, floor(var.web_config.cpu / 1024)))
     DOCSRS_MIN_POOL_IDLE  = tostring(var.db_pool.web.min_idle)
     DOCSRS_MAX_POOL_SIZE  = tostring(var.db_pool.web.max_size)
+
+    DOCSRS_MAX_CONNECTION_LIFETIME = "24h"
     }, var.apex_domain == null ? {} : {
     # Enables crate subdomains (`<crate>.<apex>`); absolute links are built from it.
     DOCSRS_APEX_URL = "https://${var.apex_domain}"
@@ -53,8 +64,22 @@ module "web" {
     DOCSRS_CRATESIO_TOKEN = data.aws_ssm_parameter.cratesio_token.arn
   })
 
-  # Let in-flight requests run to their timeout while a task drains.
-  deregistration_delay_s = var.request_timeout_s + 10
+  # ECS always waits this long before stopping an old task, even without open
+  # requests, and only then starts the next new one. So this also spaces out the
+  # cold tasks: in load tests, a new task needed 2-4 minutes until its archive
+  # index cache was warm enough. With 60s, the next one starts after ~3.5 minutes.
+  # Requests still running after that are cut off, but old tasks are warm and
+  # answer within a few seconds.
+  deregistration_delay_s = 60
+
+  # New tasks are slow until their archive index cache is warm. Send them fewer
+  # requests while others respond faster.
+  load_balancing_algorithm = "least_outstanding_requests"
+
+  # Replace tasks one by one: new tasks have a cold archive index cache, and
+  # starting all of them at once overloads the database and S3. ECS rounds down,
+  # so this allows exactly one extra task.
+  deployment_maximum_percent = 100 + ceil(100 / max(1, var.web_count))
 
   expose_http = {
     container_port = 80

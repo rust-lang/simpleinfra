@@ -18,7 +18,6 @@ locals {
     DOCSRS_MAX_POOL_SIZE                             = var.db_pool.builder.max_size
     DOCSRS_LOG_BUILD_LOGS                            = false
     DOCSRS_INCLUDE_DEFAULT_TARGETS                   = false
-    DOCSRS_BUILD_CPU_LIMIT                           = var.builder_config.build_cpu_limit
     DOCSRS_BUILD_DEFAULT_MEMORY_LIMIT                = var.builder_config.build_memory_limit
     DOCSRS_BUILD_WORKSPACE_REINITIALIZATION_INTERVAL = "2h"
     OTEL_EXPORTER_OTLP_ENDPOINT                      = "http://localhost:4317"
