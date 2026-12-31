@@ -1,5 +1,5 @@
 locals {
-  builder_user_data = "#cloud-config\n${yamlencode({
+  builder_user_data = { for group in keys(var.builder_groups) : group => "#cloud-config\n${yamlencode({
     package_update = true
     packages       = ["ca-certificates", "curl", "jq", "unzip", "docker.io"]
     write_files = concat([
@@ -8,13 +8,14 @@ locals {
         permissions = "0644"
         content = jsonencode({
           region                    = data.aws_region.builder.region
-          asg_name                  = local.builder_asg_name
+          group                     = group
+          asg_name                  = local.builder_asg_names[group]
           launch_hook               = local.builder_launch_hook
           image                     = local.builder_image
           prefix                    = local.builder_prefix_path
           workspace                 = local.builder_workspace_path
           datadog_api_key_parameter = data.aws_ssm_parameter.datadog.name
-          environment               = local.builder_environment
+          environment               = local.builder_environment[group]
           secrets = {
             DOCSRS_DATABASE_URL       = aws_ssm_parameter.connection_url.name,
             DOCSRS_GITHUB_ACCESSTOKEN = local.github_token_parameter
@@ -41,5 +42,5 @@ locals {
         content = file("${path.module}/templates/${source}")
     }])
     runcmd = [["/usr/local/sbin/docs-rs-builder-bootstrap"]]
-  })}"
+  })}" }
 }

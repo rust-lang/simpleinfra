@@ -18,7 +18,7 @@ env_file=$(mktemp /run/docs-rs/builder.env.XXXXXX)
 trap 'rm -f "$env_file"' EXIT
 jq -r '.environment | to_entries[] | "\(.key)=\(.value)"' "$config" > "$env_file"
 instance_id=$(cloud-init query v1.instance_id)
-printf 'DOCSRS_BUILD_SERVER_NAME=%s\n' "$instance_id" >> "$env_file"
+printf 'DOCSRS_BUILD_SERVER_NAME=%s-%s\n' "$instance_id" "$(jq -r .group "$config")" >> "$env_file"
 while IFS=$'\t' read -r name parameter; do
     printf '%s=' "$name" >> "$env_file"
     aws ssm get-parameter --name "$parameter" --with-decryption \
