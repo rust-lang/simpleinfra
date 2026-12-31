@@ -33,12 +33,21 @@ inputs = {
   builder_image_version     = "latest" # Prefer a published SHA tag or digest for repeatable rollouts.
   disallow_search_engines   = true
   web_count                 = 2
-  builder_count             = 2
-  builder_config = {
-    # Each host: 4 vCPU, 8 GiB RAM, with a 6 GiB build limit.
-    instance_type      = "c8i.xlarge"
-    build_cpu_limit    = 3
-    build_memory_limit = "6GiB"
+
+  build_default_memory_limit = "4GiB"
+  builder_groups = {
+    small = {
+      count            = 1
+      instance_type    = "c8i.xlarge" # 4 vCPU, 8 GiB RAM, ~6 GiB free for builds.
+      build_cpu_limit  = 3
+      max_build_memory = "4GiB"
+    }
+    highmem = {
+      count            = 1
+      instance_type    = "c8i.2xlarge" # 8 vCPU, 16 GiB RAM
+      build_cpu_limit  = 6
+      max_build_memory = "12GiB"
+    }
   }
   # Public Datadog embeds, shown on the build queue page.
   build_queue_graph_urls = [

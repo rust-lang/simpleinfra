@@ -27,15 +27,15 @@ output "builder_repository_url" {
   value = module.builder_ecr.url
 }
 
-output "builder_autoscaling_group_name" {
-  description = "Auto Scaling group used to scale and refresh the builder fleet."
-  value       = aws_autoscaling_group.builder.name
+output "builder_autoscaling_group_names" {
+  description = "Auto Scaling groups used to scale and refresh the builders, by builder group."
+  value       = { for group, asg in aws_autoscaling_group.builder : group => asg.name }
 }
 
-output "builder_launch_template_id" {
-  value = aws_launch_template.builder.id
+output "builder_launch_template_ids" {
+  value = { for group, template in aws_launch_template.builder : group => template.id }
 }
 
-output "builder_launch_template_version" {
-  value = aws_launch_template.builder.latest_version
+output "builder_launch_template_versions" {
+  value = { for group, template in aws_launch_template.builder : group => template.latest_version }
 }

@@ -1,23 +1,33 @@
 # docs.rs EC2 builders
 
 Builders run as Docker containers managed by systemd on dedicated Ubuntu 24.04
-amd64 EC2 hosts. Terraform creates an Auto Scaling group (ASG), a Launch Template,
-and gzip-compressed first-boot user data. Builders do not use ECS or Ansible.
+amd64 EC2 hosts. For each builder group, Terraform creates an Auto Scaling group
+(ASG), a Launch Template, and gzip-compressed first-boot user data. Builders do not use ECS or Ansible.
 Web, watcher, admin, and release workloads continue using ECS/Fargate.
 
 ## Configuration and scaling
 
-`builder_count` sets the ASG's minimum, maximum, and desired capacity. All hosts
-use `builder_config` for the instance type, EBS settings, and build limits. They
+`builder_groups` defines groups of identical hosts. `count` sets the minimum, maximum,
+and desired capacity of the group's ASG; the other fields set the instance type, EBS
+settings, and build limits. All hosts
 use the first shared subnet and receive public IPs for outbound internet access.
 The security group has no inbound rules, including SSH. No interactive host-access
 method or automatic workload scaling policy is configured.
 
 Hosts keep their AMI-provided hostnames and have instance identities rather than
 stable numbered names or DNS records. The launcher sets `DOCSRS_BUILD_SERVER_NAME`,
-shown on `/about/builds`, to the instance ID. Outputs expose
-`builder_autoscaling_group_name`, `builder_launch_template_id`,
-`builder_launch_template_version`, and `builder_repository_url`.
+shown on `/about/builds`, to the instance ID and the group, for example
+`i-0123456789abcdef0-highmem`. Outputs expose
+`builder_autoscaling_group_names`, `builder_launch_template_ids`,
+`builder_launch_template_versions` (maps by group), and `builder_repository_url`.
+
+The ASGs are named `docs-rs-builders-<group>`, for example `docs-rs-builders-highmem`.
+
+`max_build_memory` is passed to the builder as `DOCSRS_BUILD_MAX_MEMORY`. A builder
+should only pick up crates whose memory limit (the default, or the per-crate exception)
+is not above it, so high-memory builds wait for the `highmem` group. This needs support in
+the docs.rs builder; versions without it ignore the setting. Crates above the limit of
+every running group stay in the queue.
 
 The ASG replaces hosts that fail EC2 health checks. A launch lifecycle hook keeps
 new hosts in `Pending:Wait` until bootstrap sees the builder container running
@@ -28,13 +38,16 @@ once the host is running; EC2 health checks do not detect every application fail
 
 The account configurations currently request:
 
-| Account | Hosts | Instance type | Build CPU limit | Default build memory | Root EBS |
-| --- | --- | --- | --- | --- | --- |
-| Staging | 2 | `c8i.xlarge` (4 vCPU, 8 GiB) | 3 | `6GiB` | 64 GiB gp3, 3,000 IOPS, 125 MiB/s |
-| Production | 2 | `c8i.4xlarge` (16 vCPU, 32 GiB) | 12 | `6GiB` | 64 GiB gp3, 8,000 IOPS, 1,000 MiB/s |
+| Account | Group | Hosts | Instance type | Build CPU limit | Max build memory | Root EBS |
+| --- | --- | --- | --- | --- | --- | --- |
+| Staging | `small` | 2 | `c8i.xlarge` (4 vCPU, 8 GiB) | 3 | `4GiB` | 64 GiB gp3, 3,000 IOPS, 125 MiB/s |
+| Staging | `highmem` | 1 | `c8i.2xlarge` (8 vCPU, 16 GiB) | 6 | `12GiB` | 64 GiB gp3, 3,000 IOPS, 125 MiB/s |
+| Production | `small` | 0 | `c8i.2xlarge` (8 vCPU, 16 GiB) | 6 | `12GiB` | 64 GiB gp3, 8,000 IOPS, 1,000 MiB/s |
+| Production | `highmem` | 0 | `c8i.4xlarge` (16 vCPU, 32 GiB) | 12 | `24GiB` | 64 GiB gp3, 8,000 IOPS, 1,000 MiB/s |
 
-Per-crate memory exceptions can exceed the default build limit. Changing
-`builder_count` changes fleet capacity; it is not driven by queue length.
+`build_default_memory_limit` (`4GiB` in staging, `6GiB` in production) is shared by all
+groups, so a crate has the same limit everywhere. Per-crate memory exceptions can exceed it. Changing
+`count` changes the capacity of a group; it is not driven by queue length.
 
 ## First boot and secrets
 
@@ -100,7 +113,7 @@ reads `/proc/<pid>/cgroup`, and reads host cgroup peak-memory and OOM counters.
 This is needed for gVisor sandboxes, which do not expose those counters internally.
 These settings apply only to the trusted controller, not the crate-build sandboxes.
 
-`build_cpu_limit` and `build_memory_limit` apply to crate-build sandboxes; memory
+`build_cpu_limit` and `build_default_memory_limit` apply to crate-build sandboxes; memory
 accepts strings such as `6GiB`. The controller container uses Docker defaults,
 with no explicit CPU or memory limits. Docker socket access gives the trusted
 controller control of the host's containers; dedicate the hosts to builders.
@@ -210,23 +223,23 @@ whole fleet may temporarily stop. Builds interrupted by termination are retried
 by the next builder, according to the application's queue recovery behavior.
 
 To recycle hosts on the current template, for example after publishing `latest`,
-CI or an operator can run (staging example):
+CI or an operator can run this for each group (staging example):
 
 ```sh
 aws autoscaling start-instance-refresh \
   --profile docs-rs-staging --region us-east-1 \
-  --auto-scaling-group-name docs-rs-builders \
+  --auto-scaling-group-name docs-rs-builders-small \
   --preferences '{"MinHealthyPercentage":0,"MaxHealthyPercentage":100,"InstanceWarmup":120,"SkipMatching":false}'
 
 aws autoscaling describe-instance-refreshes \
   --profile docs-rs-staging --region us-east-1 \
-  --auto-scaling-group-name docs-rs-builders
+  --auto-scaling-group-name docs-rs-builders-small
 ```
 
 The GitHub deployment role can start and inspect refreshes and publish builder
 images. The docs.rs staging workflow publishes SHA and `latest` image tags, then
-starts a refresh after release commands and the watcher rollout succeed. It does
-not wait for the refresh to finish. `SkipMatching=false` ensures hosts are replaced
+starts a refresh of the configured ASGs after release commands and the watcher
+rollout succeed. It does not wait for the refresh to finish. `SkipMatching=false` ensures hosts are replaced
 even when the template still references the same `latest` tag. A successful CI step
 confirms only that AWS accepted the refresh.
 
@@ -236,7 +249,7 @@ image requires the infrastructure apply above. No builder ECS deploy step is nee
 Replacing hosts discards their local data. The initial setup uses one root EBS
 filesystem, defaulting to 64 GiB, for Ubuntu, Docker, and builds. There is no
 loopback filesystem, separate data volume, or local NVMe storage. Monitor free
-space and increase `builder_config.volume_size` when needed.
+space and increase the group's `volume_size` when needed.
 
 Host directories are bind-mounted at identical paths inside the controller:
 

@@ -32,18 +32,32 @@ inputs = {
   disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
   web_count                 = 2
   # Until the switch from the legacy infra, don't run the services that write to the
-  # database and storage.
-  builder_count             = 0
+  # database and storage. The builder counts below are 0 for the same reason.
   watcher_enabled           = false
   consistency_check_enabled = false
-  builder_config = {
-    # 16 vCPU, 32 GiB RAM: headroom for 12-vCPU builds and 12 GiB memory exceptions.
-    instance_type      = "c8i.4xlarge"
-    build_cpu_limit    = 12
-    build_memory_limit = "6GiB" # default; per-crate exceptions can raise this.
-    # Current legacy EBS performance.
-    volume_iops       = 8000
-    volume_throughput = 1000
+
+  build_default_memory_limit = "6GiB" # per-crate exceptions can raise this.
+  builder_groups = {
+    # Most builds, including smaller memory exceptions.
+    small = {
+      count            = 0
+      instance_type    = "c8i.2xlarge" # 8 vCPU, 16 GiB RAM
+      build_cpu_limit  = 6
+      max_build_memory = "12GiB" # docs.rs checks the free memory before each build, ~14 GiB here.
+      # Current legacy EBS performance.
+      volume_iops       = 8000
+      volume_throughput = 1000
+    }
+    # Crates with larger memory exceptions. Crates above this limit are never built.
+    highmem = {
+      count            = 0
+      instance_type    = "c8i.4xlarge" # 16 vCPU, 32 GiB RAM
+      build_cpu_limit  = 12
+      max_build_memory = "24GiB"
+      # Current legacy EBS performance.
+      volume_iops       = 8000
+      volume_throughput = 1000
+    }
   }
   # Public Datadog embeds, shown on the build queue page.
   build_queue_graph_urls = [

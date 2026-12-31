@@ -13,7 +13,7 @@ resource "aws_iam_role_policy" "builder_ci" {
       {
         Effect   = "Allow"
         Action   = ["autoscaling:StartInstanceRefresh"]
-        Resource = aws_autoscaling_group.builder.arn
+        Resource = values(aws_autoscaling_group.builder)[*].arn
       },
       {
         Effect   = "Allow"

@@ -55,17 +55,6 @@ variable "web_count" {
   }
 }
 
-variable "builder_count" {
-  description = "Fixed desired capacity of the identical builder Auto Scaling group."
-  type        = number
-  nullable    = false
-
-  validation {
-    condition     = var.builder_count >= 0 && floor(var.builder_count) == var.builder_count
-    error_message = "Builder count must be a non-negative integer."
-  }
-}
-
 variable "watcher_enabled" {
   description = "Run the registry watcher service."
   type        = bool
@@ -80,17 +69,30 @@ variable "consistency_check_enabled" {
   nullable    = false
 }
 
-variable "builder_config" {
-  description = "Shared amd64 EC2, EBS, and build limits for every builder host."
-  type = object({
-    instance_type      = string
-    volume_size        = optional(number, 64)
-    volume_iops        = optional(number, 3000)
-    volume_throughput  = optional(number, 125)
-    build_cpu_limit    = optional(number, 1)
-    build_memory_limit = optional(string, "2GiB")
-  })
+variable "builder_groups" {
+  description = "Groups of identical amd64 builder hosts, each with a fixed-size Auto Scaling group. A group only builds crates with a memory limit up to max_build_memory, which must be at least build_default_memory_limit and fit into the free memory of the host."
+  type = map(object({
+    count             = number
+    instance_type     = string
+    max_build_memory  = string
+    build_cpu_limit   = optional(number, 1)
+    volume_size       = optional(number, 64)
+    volume_iops       = optional(number, 3000)
+    volume_throughput = optional(number, 125)
+  }))
   nullable = false
+
+  validation {
+    condition     = alltrue([for g in values(var.builder_groups) : g.count >= 0 && floor(g.count) == g.count])
+    error_message = "Builder counts must be non-negative integers."
+  }
+}
+
+variable "build_default_memory_limit" {
+  description = "Memory limit for builds of crates without an exception. The same for all builder groups."
+  type        = string
+  default     = "2GiB"
+  nullable    = false
 }
 
 variable "db_pool" {

@@ -12,7 +12,7 @@ or rollout status.
 [docs.rs] consists of a few different components:
 
 - A web frontend hosted as a container running in an [ECS] cluster.
-- Documentation builders running in Docker on dedicated EC2 hosts in an Auto Scaling group.
+- Documentation builders running in Docker on dedicated EC2 hosts in Auto Scaling groups.
 - A singleton background registry watcher on ECS which includes:
   - crate registry watcher that watches for changes to the crates registry and enqueues doc builds
   - the repository stats updater that ensures # stars, # issues, etc. from GitHub & GitLab are up-to-date
@@ -113,7 +113,7 @@ Migrations run after the web rollout and must be compatible with that version.
 
 ## Background Worker
 
-Builders run on dedicated Ubuntu EC2 instances in an Auto Scaling group with a
+Builders run on dedicated Ubuntu EC2 instances in Auto Scaling groups with a
 Launch Template. Cloud-config installs packages and writes configuration; a
 bootstrap script installs gVisor and starts Docker. Systemd runs the builder
 container. Terraform owns the image version, host configuration, IAM,

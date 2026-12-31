@@ -4,10 +4,11 @@ module "builder_ecr" {
 }
 
 resource "aws_launch_template" "builder" {
-  name_prefix   = "docs-rs-builder-"
+  for_each      = var.builder_groups
+  name_prefix   = "docs-rs-builder-${each.key}-"
   image_id      = data.aws_ami.ubuntu24.id
-  instance_type = var.builder_config.instance_type
-  user_data     = sensitive(base64gzip(local.builder_user_data))
+  instance_type = each.value.instance_type
+  user_data     = sensitive(base64gzip(local.builder_user_data[each.key]))
 
   iam_instance_profile {
     name = aws_iam_instance_profile.builder.name
@@ -29,10 +30,10 @@ resource "aws_launch_template" "builder" {
   block_device_mappings {
     device_name = data.aws_ami.ubuntu24.root_device_name
     ebs {
-      volume_size           = var.builder_config.volume_size
+      volume_size           = each.value.volume_size
       volume_type           = "gp3"
-      iops                  = var.builder_config.volume_iops
-      throughput            = var.builder_config.volume_throughput
+      iops                  = each.value.volume_iops
+      throughput            = each.value.volume_throughput
       encrypted             = true
       delete_on_termination = true
     }
@@ -40,23 +41,24 @@ resource "aws_launch_template" "builder" {
 
   tag_specifications {
     resource_type = "instance"
-    tags          = { Name = "docs-rs-builder" }
+    tags          = { Name = "docs-rs-builder-${each.key}" }
   }
 
   lifecycle {
     create_before_destroy = true
     precondition {
-      condition     = length(base64gzip(local.builder_user_data)) / 4 * 3 - length(regex("=*$", base64gzip(local.builder_user_data))) <= 16384
+      condition     = length(base64gzip(local.builder_user_data[each.key])) / 4 * 3 - length(regex("=*$", base64gzip(local.builder_user_data[each.key]))) <= 16384
       error_message = "Builder cloud-init exceeds EC2's 16 KiB user data limit."
     }
   }
 }
 
 resource "aws_autoscaling_group" "builder" {
-  name                      = local.builder_asg_name
-  min_size                  = var.builder_count
-  max_size                  = var.builder_count
-  desired_capacity          = var.builder_count
+  for_each                  = var.builder_groups
+  name                      = local.builder_asg_names[each.key]
+  min_size                  = each.value.count
+  max_size                  = each.value.count
+  desired_capacity          = each.value.count
   vpc_zone_identifier       = [var.cluster_config.subnet_ids[0]]
   health_check_type         = "EC2"
   health_check_grace_period = 300
@@ -66,8 +68,8 @@ resource "aws_autoscaling_group" "builder" {
   wait_for_capacity_timeout = "0"
 
   launch_template {
-    id      = aws_launch_template.builder.id
-    version = tostring(aws_launch_template.builder.latest_version)
+    id      = aws_launch_template.builder[each.key].id
+    version = tostring(aws_launch_template.builder[each.key].latest_version)
   }
 
   initial_lifecycle_hook {
@@ -89,7 +91,7 @@ resource "aws_autoscaling_group" "builder" {
 
   tag {
     key                 = "Name"
-    value               = "docs-rs-builder"
+    value               = "docs-rs-builder-${each.key}"
     propagate_at_launch = true
   }
 
