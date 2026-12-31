@@ -50,8 +50,39 @@ variable "crate_subdomains" {
   description = "Also serve `*.<domain>` (Fastly domain, TLS and DNS), for crate subdomains. Pair with `apex_domain` in the `docs-rs` module."
 }
 
+variable "block_crawlers" {
+  type        = bool
+  default     = false
+  nullable    = false
+  description = "Block search engines, AI crawlers and suspected bad bots, for instances that shouldn't be indexed. Needs Fastly Bot Management."
+}
+
 variable "hsts_max_age" {
   type        = number
   default     = 31557600
   description = "Strict-Transport-Security max-age in seconds."
+}
+
+variable "challenge_max_age" {
+  type        = number
+  default     = 86400
+  description = "How long a solved browser challenge is valid, in seconds."
+
+  validation {
+    condition     = var.challenge_max_age >= 60 && floor(var.challenge_max_age) == var.challenge_max_age
+    error_message = "Must be a whole number of at least 60 seconds, browsers drop the cookie right away with 0."
+  }
+}
+
+# 16 bits take a fraction of a second on a desktop. With 20, slow phones already
+# need about half a minute, and much higher values lock everybody out.
+variable "challenge_difficulty" {
+  type        = number
+  default     = 16
+  description = "Leading zero bits a solution of the browser challenge needs. Each additional bit doubles the work for the client."
+
+  validation {
+    condition     = var.challenge_difficulty >= 1 && var.challenge_difficulty <= 20 && floor(var.challenge_difficulty) == var.challenge_difficulty
+    error_message = "Must be a whole number from 1 to 20, a higher difficulty locks out slow devices."
+  }
 }

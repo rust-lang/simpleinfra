@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checking your browser - docs.rs</title>
+<style>
+body { font-family: sans-serif; max-width: 40rem; margin: 4rem auto; padding: 0 1rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Checking your browser</h1>
+<p id="status" role="status">This takes a few seconds, then the page loads automatically.</p>
+<noscript><p>Please enable JavaScript to continue to docs.rs.</p></noscript>
+</main>
+<script>
+const TOKEN = "{{TOKEN}}";
+const DIFFICULTY = {{DIFFICULTY}};
+const COOKIE = "{{COOKIE}}";
+const MAX_AGE = {{MAX_AGE}};
+
+// Find a nonce so that sha256("<TOKEN>.<nonce>") starts with DIFFICULTY zero bits.
+// We can only guess, so we try 0, 1, 2, ... The server checks the result with a
+// single hash, see `Challenge` in `src/challenge/mod.rs`.
+//
+// `digest` is async and slow to call one by one, so we hash in batches.
+async function solve() {
+  const encoder = new TextEncoder();
+  const BATCH = 1000;
+  for (let start = 0; ; start += BATCH) {
+    const digests = await Promise.all(Array.from({ length: BATCH }, (_, i) =>
+      crypto.subtle.digest("SHA-256", encoder.encode(`${TOKEN}.${start + i}`))));
+    const found = digests.findIndex(
+      (digest) => Math.clz32(new DataView(digest).getUint32(0)) >= DIFFICULTY);
+    if (found !== -1) return `${TOKEN}.${start + found}`;
+  }
+}
+
+function fail(message) {
+  document.getElementById("status").textContent = message;
+}
+
+async function run() {
+  // The server can reject a stored solution, for example when the client IP keeps changing.
+  // Without this limit, the page would then reload forever.
+  let recent = [];
+  try {
+    recent = JSON.parse(sessionStorage.getItem(COOKIE) || "[]")
+      .filter((time) => time > Date.now() - 5 * 60 * 1000);
+  } catch {
+    // other scripts on this origin can write anything here
+  }
+  if (recent.length >= 3) {
+    fail("The check failed repeatedly. If you use a VPN or proxy, try without it, or try again in a few minutes.");
+    return;
+  }
+
+  const cookie = `${COOKIE}=${await solve()}`;
+  document.cookie = `${cookie}; Max-Age=${MAX_AGE}; Path=/; Secure; SameSite=Lax`;
+  // without this check, browsers that block cookies would reload until the limit
+  if (!document.cookie.split("; ").includes(cookie)) throw new Error("cookie was not stored");
+  sessionStorage.setItem(COOKIE, JSON.stringify([...recent, Date.now()]));
+  location.reload();
+}
+
+run().catch((err) => {
+  console.error(err);
+  fail("The check failed. Please allow cookies for this site and reload the page.");
+});
+</script>
+</body>
+</html>

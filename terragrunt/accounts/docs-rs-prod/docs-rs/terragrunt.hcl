@@ -1,5 +1,5 @@
 locals {
-  web = read_terragrunt_config("../web-timeout.hcl").locals
+  web = read_terragrunt_config("../web.hcl").locals
 }
 
 include "root" {
@@ -29,7 +29,7 @@ inputs = {
   sentry_traces_sample_rate = 0.001
   domain                    = "docs-rs-prod.rust-lang.net"
   bastion_security_group_id = dependency.vpc.outputs.bastion_security_group_id
-  disallow_search_engines   = true # Set to false when docs.rs is switched over to this deployment.
+  disallow_search_engines   = local.web.disallow_search_engines
   web_count                 = 2
   # Until the switch from the legacy infra, don't run the services that write to the
   # database and storage.

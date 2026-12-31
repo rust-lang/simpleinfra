@@ -1,5 +1,5 @@
 locals {
-  web = read_terragrunt_config("../web-timeout.hcl").locals
+  web = read_terragrunt_config("../web.hcl").locals
 }
 
 include "root" {

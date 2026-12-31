@@ -18,8 +18,13 @@ tracing = "0.1"
 tracing-serde = "0.2"
 tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "json"] }
 time = { version = "0.3.17", features = ["serde-human-readable"] }
+hmac = "0.13.0"
+sha2 = "0.11.3"
+cookie = "0.18.4"
+hex = "0.4.3"
 
 [dev-dependencies]
+test-case = "3.4.1"
 time = { version = "0.3.17", features = ["serde-human-readable", "macros"] }
 
 [profile.fastly-release]

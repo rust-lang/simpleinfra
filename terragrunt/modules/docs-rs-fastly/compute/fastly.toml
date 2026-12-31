@@ -9,7 +9,23 @@ manifest_version = 3
 name = "fastly-compute-docs-rs"
 service_id = ""
 
-[local_server]
+# Stores for the unit tests
+[local_server.config_stores.test_config]
+format = "inline-toml"
+contents = { challenge_max_age = "3600", challenge_difficulty = "16" }
+
+[local_server.config_stores.test_config_missing]
+format = "inline-toml"
+contents = { challenge_max_age = "3600" }
+
+[local_server.config_stores.test_config_invalid]
+format = "inline-toml"
+contents = { challenge_max_age = "3600", challenge_difficulty = "x" }
+
+[local_server.secret_stores]
+test_secrets = [{ key = "challenge-key", data = "0123456789abcdef0123456789abcdef" }]
+test_secrets_short = [{ key = "challenge-key", data = "0123456789abcdef0123456789abcde" }]
+test_secrets_missing = [{ key = "other", data = "0123456789abcdef0123456789abcdef" }]
 
 [scripts]
   # workaround to build with custom profile and copy wasm to expected location

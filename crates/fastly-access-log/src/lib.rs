@@ -44,6 +44,10 @@ pub struct LogLineV1 {
     #[builder(default)]
     #[serde(skip_serializing_if = "Option::is_none")]
     request_id: Option<String>,
+    /// Outcome of a browser challenge, when the request triggered one.
+    #[builder(setter(strip_option, into), default)]
+    #[serde(skip_serializing_if = "Option::is_none")]
+    challenge: Option<&'static str>,
 }
 
 impl LogLineV1Builder {
@@ -229,6 +233,7 @@ mod tests {
         assert!(value["status"].is_null());
         assert!(value.get("on_shield").is_none());
         assert!(value.get("request_id").is_none());
+        assert!(value.get("challenge").is_none());
     }
 
     #[test]
@@ -239,6 +244,7 @@ mod tests {
                 .content_type(None)
                 .on_shield(Some(on_shield))
                 .request_id(Some("request-123".into()))
+                .challenge("solved")
                 .to_owned()
                 .build()
                 .unwrap();
@@ -246,6 +252,7 @@ mod tests {
 
             assert_eq!(value["on_shield"], Value::Bool(on_shield));
             assert_eq!(value["request_id"], Value::String("request-123".into()));
+            assert_eq!(value["challenge"], Value::String("solved".into()));
         }
     }
 
